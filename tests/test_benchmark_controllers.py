@@ -92,6 +92,11 @@ def test_actual_comparison(native_batches: list[str], tmp_path: Path, run_tool: 
     assert artifact["parameters"] == {"warmup": 1, "repeats": 5, "iterations": 1000000}
     assert artifact["production_performance_claim"] is False
     assert artifact["host"]["child_affinity"] == [min(original_affinity)]
+    # Commands name the binaries relative to the source root, never a path of this host.
+    assert artifact["commands"] == {
+        backend: ["taskset", "--cpu-list", str(min(original_affinity)), binary]
+        for backend, binary in BINARIES.items()
+    }
     assert os.sched_getaffinity(0) == original_affinity
     assert artifact["ci_evidence"]["status"] == "not_attested"
     assert len(artifact["raw_batches"]) == 24

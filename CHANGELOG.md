@@ -96,6 +96,12 @@ Loop Timing Witness — changelog
   imported a decoder, `JsonInputRefusalError`, `canonical_json_bytes`, `nesting_depth` or the
   bounds from `manifest_io` imports them from `strict_json`; `tools/manifest_io.py` still
   offers the names the tools use. Each module has its own tests.
+- The controller comparison records its commands with each binary relative to the source root
+  instead of an absolute path of the recording host; the committed local record's two command
+  paths are made relative the same way. A repository contract test refuses any publishable file
+  that names a host path under `/home`, `/media`, `/mnt` or `/Users`, or the private trees beside
+  the repository, apart from listed exceptions that state such text only as a refusal or as the
+  container image's own home.
 - The commit-message hook also refuses internal coordination identifiers anywhere outside the
   `Seat:` trailer: an agent seat identifier, a coordination record name, the internal reviewer's
   name and a hub event citation. A record name is matched by its shape (a capitalised prefix of

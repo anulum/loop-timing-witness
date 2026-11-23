@@ -297,7 +297,9 @@ paths are refused. `tools/benchmark_controllers.py` also accepts `--warmup`, `--
 `--source-root` for measuring an actual separately built source snapshot.
 
 CPU pinning applies only to the native child processes and does not reserve the core. The
-artifact records actual toolchains, host load, frequency context and affinity. It explicitly
+artifact records actual toolchains, host load, frequency context and affinity. Its commands name
+each binary relative to the source root, never a path of the recording host; the current record's
+two command paths were made relative in this way after it was recorded. It explicitly
 declares nonisolated regression evidence, no production performance claim and no host-to-RTL
 timing comparison. Its `ci_evidence: not_attested` field requires separate hosted-run verification.
 The prior five-repeat record remains in

@@ -13,13 +13,13 @@
       "taskset",
       "--cpu-list",
       "11",
-      "/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SC-NEUROMORPHIC-COMPUTING-SYSTEMS/repositories/LOOP-TIMING-WITNESS/build/controller_benchmark"
+      "build/controller_benchmark"
     ],
     "rust": [
       "taskset",
       "--cpu-list",
       "11",
-      "/media/anulum/GOTM/aaa_God_of_the_Math_Collection/03_CODE/SC-NEUROMORPHIC-COMPUTING-SYSTEMS/repositories/LOOP-TIMING-WITNESS/controllers/rust/target/release/controller_benchmark"
+      "controllers/rust/target/release/controller_benchmark"
     ]
   },
   "evidence_status": "nonisolated_regression_only",

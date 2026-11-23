@@ -76,24 +76,24 @@ _FREQUENCY_FILES = frozenset(
 )
 
 
-def _commands(root: Path, cpu: int) -> dict[str, list[str]]:
-    """Return each backend's pinned benchmark command.
+def _commands(cpu: int) -> dict[str, list[str]]:
+    """Return each backend's pinned benchmark command as the artefact records it.
+
+    The binary is named relative to the source root, so a record names no path of the host
+    that made it; the measurement itself runs the same binary under the source root.
 
     Parameters
     ----------
-    root
-        Checkout or frozen snapshot containing the built native binaries.
     cpu
         Child CPU.
 
     Returns
     -------
     dict[str, list[str]]
-        ``taskset`` vector of every backend's binary.
+        ``taskset`` vector of every backend's binary, relative to the source root.
     """
     return {
-        backend: ["taskset", "--cpu-list", str(cpu), str(root / binary)]
-        for backend, binary in BINARIES.items()
+        backend: ["taskset", "--cpu-list", str(cpu), binary] for backend, binary in BINARIES.items()
     }
 
 
@@ -392,7 +392,7 @@ def measure_controllers(
         "parameters": {"warmup": warmup, "repeats": repeats, "iterations": ITERATIONS},
         "source_and_binary_sha256": before,
         "host": {**host, "load_after": os.getloadavg()},
-        "commands": _commands(root, cpu),
+        "commands": _commands(cpu),
         "raw_batches": rows,
         "results": summaries,
     }

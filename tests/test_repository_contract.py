@@ -133,6 +133,46 @@ def test_forbidden_path_is_absent(relative: str) -> None:
     assert not (REPOSITORY_ROOT / relative).exists(), relative
 
 
+# A path of the host that made a file, or a name of the private tree beside the repository.
+# The patterns are written so that this file does not match them itself.
+LOCATION_PATTERNS: Final = (
+    re.compile(rb"/(?:home|media|mnt|Users)/[A-Za-z0-9._-]+"),
+    re.compile(b"aaa_God_of_the_Math" + b"_Collection"),
+    re.compile(rb"[.]coordination/"),
+)
+# Each exception names one file and the exact text it may hold, with its reason.
+LOCATION_EXCEPTIONS: Final = {
+    # The container image's own user, not a workstation.
+    ("container/Dockerfile", b"/home/" + b"ubuntu"),
+    # The ignore rule that keeps the private tree out.
+    (".gitignore", b".coordination/"),
+    # This file's check of that ignore rule.
+    ("tests/test_repository_contract.py", b".coordination/"),
+    # The site test's refusal of workstation paths in rendered pages.
+    ("tests/test_build_docs_site.py", b"/media/" + b"anulum"),
+    ("tests/test_build_docs_site.py", b"/home/" + b"anulum"),
+}
+
+
+def test_publishable_files_name_no_host_path_or_private_tree() -> None:
+    """No publishable file holds a path of the host that made it or a name of the private tree.
+
+    Records and generated files name what they ran relative to the repository, so the public
+    tree states no workstation layout. Only the listed exceptions, each with its reason, hold
+    such text, and only as refusals or as the container's own home.
+    """
+    found = {
+        (relative, match.group(0))
+        for relative in candidate_files(REPOSITORY_ROOT)
+        for pattern in LOCATION_PATTERNS
+        for match in pattern.finditer((REPOSITORY_ROOT / relative).read_bytes())
+    }
+    unexpected = sorted(found - LOCATION_EXCEPTIONS)
+    assert not unexpected, unexpected
+    stale = sorted(LOCATION_EXCEPTIONS - found)
+    assert not stale, f"exceptions no longer matching their file: {stale}"
+
+
 def test_ignore_rules_keep_private_and_backup_trees_out() -> None:
     """The ignore file keeps private, backup and native build trees out, without re-includes."""
     lines = {line.strip() for line in publishable_text(".gitignore").splitlines()}

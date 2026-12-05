@@ -44,6 +44,10 @@ Loop Timing Witness — changelog
 
 ### Changed
 
+- CI runs the tests in eight duration-balanced shards instead of four. The shards that also run a
+  native coverage gate (host runtime in shard 2, Spike plugin in shard 4) start with that gate's
+  measured time reserved (`tools/pytest_shards.py plan --reserve SHARD=SECONDS`), so they receive
+  fewer modules; the aggregate job reads the shard count from the plan.
 - The development lock moves filelock to 4.3.0, the release that fixes the open filelock
   security advisories. Only filelock moves: the lock keeps its upload cut-off and admits filelock
   alone up to its 4.3.0 upload; the licence record follows (MIT, unchanged).

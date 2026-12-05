@@ -39,7 +39,9 @@ jobs:
           key: pytest-module-timings-${{ github.sha }}
           restore-keys: pytest-module-timings-
       - name: Assign every discovered test module to exactly one shard
-        run: .venv/bin/python tools/pytest_shards.py plan --count 4 --timings build/pytest-timings/timings.json --output build/pytest-plan
+        # Shards 2 and 4 also run a native coverage gate; each starts with that gate's measured time reserved
+        # (host runtime 11.0 min, Spike plugin 2.4 min in run 47451313748), so it receives fewer modules.
+        run: .venv/bin/python tools/pytest_shards.py plan --count 8 --reserve 2=660 --reserve 4=150 --timings build/pytest-timings/timings.json --output build/pytest-plan
       - name: Retain the plan for every shard and the aggregate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -104,14 +106,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   shard:
-    name: Pytest shard ${{ matrix.shard }} of 4
+    name: Pytest shard ${{ matrix.shard }} of 8
     needs: [plan, native]
     runs-on: ubuntu-26.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     env:
       WITNESS_RV64_CC: /usr/bin/riscv64-linux-gnu-gcc-15
       WITNESS_SPIKE_SOURCE: ${{ github.workspace }}/build/amp-ci/spike-source
@@ -345,18 +347,18 @@ jobs:
         run: |
           mkdir build/executed
           cp build/pytest-plan/inventory.txt build/executed/
-          for index in 1 2 3 4; do
+          # The plan fixes the shard count; a shard the matrix did not run has no artifact and fails here.
+          count="$(find build/pytest-plan -maxdepth 1 -name 'shard-*.txt' | wc -l)"
+          test "$count" -gt 0
+          for index in $(seq 1 "$count"); do
             cmp "build/pytest-plan/shard-${index}.txt" "build/shards/pytest-shard-${index}-${GITHUB_SHA}/shard-${index}.txt"
             cp "build/shards/pytest-shard-${index}-${GITHUB_SHA}/shard-${index}.txt" build/executed/
           done
-          .venv/bin/python tools/pytest_shards.py verify --plan build/executed --count 4
+          .venv/bin/python tools/pytest_shards.py verify --plan build/executed --count "$count"
       - name: Combine all shards and apply the complete threshold once
         run: |
-          .venv/bin/coverage combine --keep \
-            build/shards/pytest-shard-1-"$GITHUB_SHA"/shard-1.coverage \
-            build/shards/pytest-shard-2-"$GITHUB_SHA"/shard-2.coverage \
-            build/shards/pytest-shard-3-"$GITHUB_SHA"/shard-3.coverage \
-            build/shards/pytest-shard-4-"$GITHUB_SHA"/shard-4.coverage
+          # The step above has verified that every planned shard ran its exact module list.
+          .venv/bin/coverage combine --keep build/shards/pytest-shard-*-"$GITHUB_SHA"/shard-*.coverage
           .venv/bin/coverage report --show-missing --fail-under=100
           mkdir -p build/coverage
           .venv/bin/python tools/export_python_coverage.py build/coverage/coverage.xml

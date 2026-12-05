@@ -15,7 +15,8 @@ measurements the plan is a deterministic round robin.
 Commands
 --------
 ``plan``
-    Write the inventory, one module list per shard and the timing snapshot used.
+    Write the inventory, one module list per shard and the timing snapshot used;
+    ``--reserve SHARD=SECONDS`` starts a shard with work it does besides its modules.
 ``verify``
     Require exactly the planned shards, disjoint and covering the current inventory.
 ``record``
@@ -36,7 +37,7 @@ from typing import TYPE_CHECKING, Final
 from defusedxml import ElementTree
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
 SCHEMA: Final = "loop-timing-witness.pytest-module-timings.v1"
 MAXIMUM_SHARDS: Final = 16
@@ -99,7 +100,53 @@ def read_timings(path: Path | None) -> dict[str, float]:
     return result
 
 
-def partition(modules: list[str], count: int, timings: dict[str, float]) -> list[list[str]]:
+def reservations(values: Sequence[str], count: int) -> dict[int, float]:
+    """Read ``SHARD=SECONDS`` reservations for a plan of ``count`` shards.
+
+    A reservation is time a shard spends on work outside the planned modules,
+    such as a native coverage gate that runs only in that shard.
+
+    Parameters
+    ----------
+    values
+        Command-line reservations.
+    count
+        Number of planned shards.
+
+    Returns
+    -------
+    dict[int, float]
+        Positive finite seconds per one-based shard index.
+
+    Raises
+    ------
+    ValueError
+        If a reservation is malformed, names a shard outside the plan, repeats
+        a shard or holds nonpositive or nonfinite seconds.
+    """
+    result: dict[int, float] = {}
+    for value in values:
+        shard, _, seconds = value.partition("=")
+        try:
+            index, reserved = int(shard), float(seconds)
+        except ValueError:
+            index, reserved = 0, math.nan
+        if not 1 <= index <= count or index in result or not 0 < reserved < math.inf:
+            message = (
+                "Reservations need SHARD=SECONDS for a planned shard, at most once each, "
+                "with positive finite seconds."
+            )
+            raise ValueError(message)
+        result[index] = reserved
+    return result
+
+
+def partition(
+    modules: list[str],
+    count: int,
+    timings: dict[str, float],
+    reserved: Mapping[int, float] | None = None,
+) -> list[list[str]]:
     """Assign every module once, longest measured first to the least-loaded shard.
 
     Parameters
@@ -110,6 +157,10 @@ def partition(modules: list[str], count: int, timings: dict[str, float]) -> list
         Number of nonempty shards.
     timings
         Historical durations; unmeasured modules weigh the median.
+    reserved
+        Seconds each one-based shard spends outside its modules; they are the
+        shard's starting load in a measured plan. A cold plan has no measured
+        scale to weigh them against and stays a round robin.
 
     Returns
     -------
@@ -128,7 +179,9 @@ def partition(modules: list[str], count: int, timings: dict[str, float]) -> list
         return [modules[index::count] for index in range(count)]
     default = statistics.median(timings.values())
     shards: list[list[str]] = [[] for _ in range(count)]
-    loads = [(0.0, index) for index in range(count)]
+    starting = reserved or {}
+    loads = [(starting.get(index + 1, 0.0), index) for index in range(count)]
+    heapq.heapify(loads)
     for name in sorted(modules, key=lambda item: (-timings.get(item, default), item)):
         load, index = heapq.heappop(loads)
         shards[index].append(name)
@@ -152,7 +205,9 @@ def _lines(path: Path) -> list[str]:
     return path.read_text(encoding="utf-8").splitlines()
 
 
-def plan(root: Path, count: int, timings: Path | None, output: Path) -> None:
+def plan(
+    root: Path, count: int, timings: Path | None, output: Path, reserve: Sequence[str] = ()
+) -> None:
     """Write the inventory, shard lists and the exact timing snapshot used.
 
     Parameters
@@ -165,10 +220,13 @@ def plan(root: Path, count: int, timings: Path | None, output: Path) -> None:
         Optional previous snapshot.
     output
         New directory for the plan.
+    reserve
+        ``SHARD=SECONDS`` reservations for shards with work outside their modules.
     """
+    reserved = reservations(reserve, count)
     modules = discover(root)
     durations = read_timings(timings)
-    shards = partition(modules, count, durations)
+    shards = partition(modules, count, durations, reserved)
     output.mkdir(parents=True)
     (output / "inventory.txt").write_text("".join(f"{name}\n" for name in modules))
     for index, shard in enumerate(shards, start=1):
@@ -273,6 +331,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     planning.add_argument("--count", type=int, required=True)
     planning.add_argument("--timings", type=Path)
     planning.add_argument("--output", type=Path, required=True)
+    planning.add_argument("--reserve", action="append", default=[], metavar="SHARD=SECONDS")
     checking = commands.add_parser("verify")
     checking.add_argument("--plan", type=Path, required=True)
     checking.add_argument("--count", type=int, required=True)
@@ -283,7 +342,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "plan":
-            plan(args.root, args.count, args.timings, args.output)
+            plan(args.root, args.count, args.timings, args.output, args.reserve)
         elif args.command == "verify":
             verify(args.root, args.plan, args.count)
         else:

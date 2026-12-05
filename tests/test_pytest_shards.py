@@ -97,6 +97,56 @@ def test_cold_plan_is_round_robin_and_measured_plan_balances() -> None:
     assert sorted(name for shard in shards for name in shard) == modules
 
 
+def test_reserved_seconds_start_a_measured_shard_loaded() -> None:
+    """A shard's reserved seconds are its starting load; a cold plan stays round robin."""
+    modules = [f"tests/test_{index}.py" for index in range(4)]
+    timings = dict.fromkeys(modules, 5.0)
+    assert partition(modules, 2, timings, {1: 12.0}) == [[modules[3]], modules[:3]]
+    assert partition(modules, 2, timings) == [modules[0::2], modules[1::2]]
+    assert partition(modules, 2, {}, {1: 12.0}) == [modules[0::2], modules[1::2]]
+
+
+def test_plan_takes_reserved_seconds_from_the_command_line(tmp_path: Path) -> None:
+    """Each ``--reserve SHARD=SECONDS`` loads that shard before any module is placed."""
+    root = _tree(tmp_path / "repo", ["test_a.py", "test_b.py", "test_c.py"])
+    measured = {f"tests/test_{name}.py": 4 for name in "abc"}
+    previous = _snapshot(tmp_path / "previous.json", measured)
+    plan = tmp_path / "plan"
+    arguments = ["--root", str(root), "plan", "--count", "2", "--timings", str(previous)]
+    assert main([*arguments, "--reserve", "2=7.5", "--output", str(plan)]) == 0
+    assert (plan / "shard-1.txt").read_text() == "tests/test_a.py\ntests/test_b.py\n"
+    assert (plan / "shard-2.txt").read_text() == "tests/test_c.py\n"
+    assert main(["--root", str(root), "verify", "--plan", str(plan), "--count", "2"]) == 0
+
+
+@pytest.mark.parametrize(
+    "reserves",
+    [
+        ["1"],
+        ["one=5"],
+        ["1=five"],
+        ["0=5"],
+        ["3=5"],
+        ["1=0"],
+        ["1=-2"],
+        ["1=inf"],
+        ["1=nan"],
+        ["1=5", "1=6"],
+    ],
+)
+def test_plan_refuses_malformed_or_impossible_reservations(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], reserves: list[str]
+) -> None:
+    """Refuse a reservation without a shard and positive finite seconds, or a repeated shard."""
+    root = _tree(tmp_path / "repo", ["test_a.py", "test_b.py"])
+    arguments = ["--root", str(root), "plan", "--count", "2", "--output", str(tmp_path / "plan")]
+    for reserve in reserves:
+        arguments += ["--reserve", reserve]
+    assert main(arguments) == 2
+    assert "pytest-shards: FAIL Reservations" in capsys.readouterr().err
+    assert not (tmp_path / "plan").exists()
+
+
 @pytest.mark.parametrize("count", [0, 3, 17])
 def test_partition_refuses_counts_that_do_not_fit(count: int) -> None:
     """Refuse zero, more shards than modules and more than the maximum."""

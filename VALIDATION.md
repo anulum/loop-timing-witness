@@ -365,11 +365,14 @@ Every action is pinned to a verified commit object.
 The test workflow plans the shards from the complete discovered module list
 (`tools/pytest_shards.py`). Measured module durations from the latest main run
 only order the assignment; a missing snapshot gives a deterministic round
-robin. The aggregate job refuses a failed, skipped or missing shard, checks that
-the shards ran every discovered module exactly once, combines their coverage
-data and applies the 100 % threshold once to the union. The Spike simulator is
-restored from a cache keyed by the runner image, compiler and workflow digest,
-or rebuilt from the pinned commit.
+robin. A shard that also runs a native coverage gate (the host runtime gate in
+shard 2, the Spike plugin gate in shard 4) starts with that gate's measured
+time reserved, so it receives fewer modules and every shard finishes at about
+the same time. The aggregate job refuses a failed, skipped or missing shard,
+checks that the shards ran every discovered module exactly once, combines their
+coverage data and applies the 100 % threshold once to the union. The Spike
+simulator is restored from a cache keyed by the runner image, compiler and
+workflow digest, or rebuilt from the pinned commit.
 
 The native analysis crate is built once with branch coverage instrumentation
 and its own tests run in that job. The shards run the Python parity tests

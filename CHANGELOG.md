@@ -44,6 +44,9 @@ Loop Timing Witness — changelog
 
 ### Changed
 
+- The development lock moves filelock to 4.3.0, the release that fixes the open filelock
+  security advisories. Only filelock moves: the lock keeps its upload cut-off and admits filelock
+  alone up to its 4.3.0 upload; the licence record follows (MIT, unchanged).
 - The pulse-per-second fit takes each edge's second from the counter: the first edge anchors the
   reference, a later edge counts only at a whole, positive number of seconds after the previous
   accepted one (within one part in a thousand), and `rejected_edges` counts the others, such as a

@@ -85,7 +85,7 @@
     },
     "filelock": {
       "licence": "MIT",
-      "version": "4.2.10"
+      "version": "4.3.0"
     },
     "flit-core": {
       "licence": "BSD-3-Clause",

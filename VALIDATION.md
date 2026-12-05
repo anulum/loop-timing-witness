@@ -371,8 +371,10 @@ time reserved, so it receives fewer modules and every shard finishes at about
 the same time. The aggregate job refuses a failed, skipped or missing shard,
 checks that the shards ran every discovered module exactly once, combines their
 coverage data and applies the 100 % threshold once to the union. The Spike
-simulator is restored from a cache keyed by the runner image, compiler and
-workflow digest, or rebuilt from the pinned commit.
+simulator is restored from a cache keyed by the runner image, the compilers,
+the shard job's environment and the text of the package and build steps
+(`tools/spike_cache_key.py`), or rebuilt from the pinned commit; an edit
+elsewhere in the workflow, such as an action update, keeps the cached build.
 
 The native analysis crate is built once with branch coverage instrumentation
 and its own tests run in that job. The shards run the Python parity tests

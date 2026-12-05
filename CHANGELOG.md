@@ -44,6 +44,10 @@ Loop Timing Witness — changelog
 
 ### Changed
 
+- The CI cache of the built Spike simulator is keyed by the runner image, the compilers, the shard
+  job's environment and the text of the package and build steps (`tools/spike_cache_key.py`)
+  instead of the digest of the whole test workflow, so an action update no longer rebuilds Spike
+  in every shard.
 - CI runs the tests in eight duration-balanced shards instead of four. The shards that also run a
   native coverage gate (host runtime in shard 2, Spike plugin in shard 4) start with that gate's
   measured time reserved (`tools/pytest_shards.py plan --reserve SHARD=SECONDS`), so they receive

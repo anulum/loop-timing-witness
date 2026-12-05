@@ -184,11 +184,12 @@ jobs:
         run: .venv/bin/pytest -q tests/test_amp_rust_branch_coverage.py
       - name: Identify every Spike build input
         id: spike-key
+        # The key binds the image, the compilers, this job's environment and the package and build steps only,
+        # so an edit elsewhere in this workflow (an action update) keeps the cached build.
         run: |
-          compiler="$(gcc --version | head -n 1; g++ --version | head -n 1)"
-          printf 'key=spike-%s-%s-%s\n' "$ImageOS" \
-            "$(printf '%s' "$compiler" | sha256sum | cut -c 1-16)" \
-            "$(sha256sum .github/workflows/reusable-tests.yml | cut -c 1-64)" >> "$GITHUB_OUTPUT"
+          compilers="$(gcc --version | head -n 1; g++ --version | head -n 1)"
+          .venv/bin/python tools/spike_cache_key.py --workflow .github/workflows/reusable-tests.yml \
+            --image "$ImageOS" --compilers "$compilers" >> "$GITHUB_OUTPUT"
       - name: Restore the exact Spike build
         id: spike-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

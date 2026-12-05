@@ -159,6 +159,7 @@ known-first-party = [
     "repository_files",
     "rtl_capture_support",
     "rust_coverage_gate",
+    "spike_cache_key",
     "validate_measurement_domain",
 ]
 

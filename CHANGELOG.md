@@ -108,6 +108,9 @@ Loop Timing Witness — changelog
   one or more segments, then `_` and a dashed date or a compact UTC stamp); seat prefixes and the
   reviewer's name are compared by their SHA-256 digests, so the hook's source names neither. The
   hook judges each new message, not earlier history.
+- The workflows pin github/codeql-action at v4.39.5 for init, analyze and upload-sarif together,
+  ossf/scorecard-action at v2.6.0 and actions/setup-go at v7.1.0, each by its release commit.
+  CodeQL init and analyze move in one change because the analysis refuses mismatched halves.
 
 ### Fixed
 

@@ -125,6 +125,11 @@ Loop Timing Witness — changelog
 
 ### Fixed
 
+- The analysis crate moves serde, serde_core and serde_derive to 1.0.230, because 1.0.229 was
+  yanked, and serde_json to 1.0.157, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (a stack
+  overflow when parsing untrusted input) and RUSTSEC-2026-0659 (a non-UTF-8 error message for a
+  `bool` map key). The licence texts of all four are unchanged; the notices and the reviewed licence
+  record follow the new versions and checksums.
 - The native analysis takes every `open(2)` flag from the target through rustix instead of
   writing out the x86-64 values: on arm64 Linux those numbers mean `O_LARGEFILE` and `O_DIRECT`,
   so its no-follow refusals were silently off there and its directory opens failed.

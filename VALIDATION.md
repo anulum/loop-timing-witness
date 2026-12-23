@@ -106,7 +106,7 @@ On a host slower than the reference profile, set `WITNESS_HOST_TIMEOUT_SCALE` (s
 - `actionlint` v1.7.12 and `gitleaks` v8.30.1 built with `go install` from their module sources; the
   preflight runner reads each binary's recorded module version and checksum with
   `go version -m` and refuses any other build.
-- `typos` 1.52.2, installed from the same lock and checked by its reported version.
+- `typos` 1.53.0, installed from the same lock and checked by its reported version.
 
 The lock is regenerated only with the command recorded in its header, followed by a licence review
 of every new or changed package in `development-dependency-licences.json`.
@@ -179,7 +179,7 @@ execution; they do not qualify physical timing or complete RTL branch coverage.
 
 ## Native formatting
 
-clang-format 21.1.8 comes from the development lock as the hash-pinned `clang-format` wheel, so
+clang-format 23.1.8 comes from the development lock as the hash-pinned `clang-format` wheel, so
 every host and runner uses the same binary; `make venv` installs it in `.venv/bin`, where the checker
 finds it by default. Run `.venv/bin/python tools/preflight.py --only native-format`.
 `WITNESS_CLANG_FORMAT` or the formatter command's `--formatter` option can select an
@@ -230,7 +230,7 @@ their original explicit positive and negative signs.
 | Icicle reference derivation | `.venv/bin/pytest -q tests/test_icicle_reference_derivation.py` | fetches the pinned official reference commit unless `WITNESS_ICICLE_REFERENCE` names a clean local checkout; exercises the public derivation, complete reference-tree receipt, copied RTL hashes and pre-Libero refusal paths; place pytest's base temporary directory on the repository disk |
 | `tests` | `pytest --cov --cov-branch --cov-report=term-missing --cov-fail-under=100` | every test; 100 % statement and branch coverage of `src/loop_timing_witness`, `tools/` and native build support, including subprocess runs of the host CLI against event files produced by Icarus RTL simulation |
 | `source-gates` | `python tools/check_source_gates.py` | tracked and new non-ignored Python/native sources are enrolled in actual gates; Python lint, strict typing and statement/branch coverage scopes match configuration |
-| `native-format` | `python tools/check_native_format.py` | complete enrolled C/C++ and header candidate; clang-format 21.1.8 and the explicit repository style, with missing tool, omitted source and formatting drift refused |
+| `native-format` | `python tools/check_native_format.py` | complete enrolled C/C++ and header candidate; clang-format 23.1.8 and the explicit repository style, with missing tool, omitted source and formatting drift refused |
 | `measurement-domain` | `python tools/validate_measurement_domain.py` | repeated-key rejection, JSON Schema, cross-field rules, and — where the canonical project registry is present — group and project identity |
 | `capability-inventory` | `python tools/generate_capability_inventory.py --check` | committed inventory byte-identical to a fresh generation from a valid manifest |
 | `provenance-headers` | `python tools/check_provenance_headers.py` | seven-line provenance header in every publishable file with a comment syntax; Markdown header inside an HTML comment with rendered content after it |

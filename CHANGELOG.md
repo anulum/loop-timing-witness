@@ -52,6 +52,13 @@ Loop Timing Witness — changelog
   native coverage gate (host runtime in shard 2, Spike plugin in shard 4) start with that gate's
   measured time reserved (`tools/pytest_shards.py plan --reserve SHARD=SECONDS`), so they receive
   fewer modules; the aggregate job reads the shard count from the plan.
+- The development lock moves 29 packages to their newest releases, among them Ruff 0.17.8, mypy
+  2.5.0, coverage 7.18.0, typos 1.53.0, clang-format 23.1.8, zizmor 1.33.1, cyclonedx-bom 9.0.2,
+  PyYAML 6.0.5, filelock 4.7.0 and virtualenv 21.19.0. All three locks are regenerated with uv
+  0.14.0 and share one upload cut-off, 2026-12-23T00:00Z; the runtime and build locks resolve
+  unchanged. clang-format 23.1.8 changes no enrolled source.
+- The licence record names distlib's licence Python-2.0.1, as its 0.4.5 release does; the licence
+  text is unchanged.
 - The development lock moves filelock to 4.3.0, the release that fixes the open filelock
   security advisories. Only filelock moves: the lock keeps its upload cut-off and admits filelock
   alone up to its 4.3.0 upload; the licence record follows (MIT, unchanged).

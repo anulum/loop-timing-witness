@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import copy
 import json
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -28,14 +27,15 @@ CANONICAL_PATH = "03_CODE/SC-NEUROMORPHIC-COMPUTING-SYSTEMS/repositories/LOOP-TI
 
 
 def committed_manifest() -> dict[str, Any]:
-    """Return a deep copy of the committed manifest.
+    """Read the committed manifest anew.
 
     Returns
     -------
     dict[str, Any]
         Decoded ``measurement-domain.json``.
     """
-    return copy.deepcopy(json.loads(DEFAULT_MANIFEST.read_text(encoding="utf-8")))
+    manifest: dict[str, Any] = json.loads(DEFAULT_MANIFEST.read_text(encoding="utf-8"))
+    return manifest
 
 
 def write_json(path: Path, value: object) -> Path:

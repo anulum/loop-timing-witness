@@ -21,7 +21,7 @@ from check_source_gates import LANGUAGES, audit
 
 from repository_files import candidate_files
 
-FORMATTER_VERSION = "21.1.8"
+FORMATTER_VERSION = "23.1.8"
 NATIVE_LANGUAGES = frozenset({"c", "cxx", "headers"})
 
 

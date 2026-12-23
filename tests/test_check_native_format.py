@@ -41,7 +41,7 @@ def formatter() -> str:
         hash-locked wheel installed beside this interpreter.
     """
     executable = shutil.which(default_formatter())
-    assert executable is not None, "actual pinned clang-format 21.1.8 is required"
+    assert executable is not None, "actual pinned clang-format 23.1.8 is required"
     return executable
 
 
@@ -134,7 +134,7 @@ def test_wrong_real_driver_is_refused(source_tree: Path, run_tool: RunTool) -> N
         "check_native_format", "--root", str(source_tree), "--formatter", sys.executable
     )
     assert result.returncode == 1
-    assert "expected clang-format 21.1.8; received Python" in result.stdout
+    assert "expected clang-format 23.1.8; received Python" in result.stdout
 
 
 def test_default_formatter_is_the_locked_wheel_or_path(

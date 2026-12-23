@@ -12,7 +12,8 @@
     "LGPL-2.1-or-later",
     "MIT",
     "MPL-2.0",
-    "PSF-2.0"
+    "PSF-2.0",
+    "Python-2.0.1"
   ],
   "lock_files": [
     "requirements-build.txt",
@@ -37,11 +38,11 @@
     },
     "cachecontrol": {
       "licence": "Apache-2.0",
-      "version": "0.14.4"
+      "version": "0.15.0"
     },
     "certifi": {
       "licence": "MPL-2.0",
-      "version": "2026.10.23"
+      "version": "2026.11.20"
     },
     "cfgv": {
       "licence": "MIT",
@@ -53,11 +54,11 @@
     },
     "charset-normalizer": {
       "licence": "MIT",
-      "version": "3.5.2"
+      "version": "3.5.3"
     },
     "clang-format": {
       "licence": "Apache-2.0 WITH LLVM-exception",
-      "version": "21.1.8"
+      "version": "23.1.8"
     },
     "click": {
       "licence": "BSD-3-Clause",
@@ -65,27 +66,27 @@
     },
     "coverage": {
       "licence": "Apache-2.0",
-      "version": "7.17.3"
+      "version": "7.18.0"
     },
     "cyclonedx-bom": {
       "licence": "Apache-2.0",
-      "version": "8.0.1"
+      "version": "9.0.2"
     },
     "cyclonedx-python-lib": {
       "licence": "Apache-2.0",
-      "version": "11.12.0"
+      "version": "11.14.0"
     },
     "defusedxml": {
       "licence": "PSF-2.0",
       "version": "0.7.1"
     },
     "distlib": {
-      "licence": "PSF-2.0",
-      "version": "0.4.4"
+      "licence": "Python-2.0.1",
+      "version": "0.4.5"
     },
     "filelock": {
       "licence": "MIT",
-      "version": "4.3.0"
+      "version": "4.7.0"
     },
     "flit-core": {
       "licence": "BSD-3-Clause",
@@ -101,7 +102,7 @@
     },
     "idna": {
       "licence": "BSD-3-Clause",
-      "version": "3.20"
+      "version": "3.22"
     },
     "iniconfig": {
       "licence": "MIT",
@@ -133,7 +134,7 @@
     },
     "librt": {
       "licence": "MIT",
-      "version": "0.16.0"
+      "version": "0.17.0"
     },
     "license-expression": {
       "licence": "Apache-2.0",
@@ -141,11 +142,11 @@
     },
     "lxml": {
       "licence": "BSD-3-Clause",
-      "version": "6.1.3"
+      "version": "6.2.1"
     },
     "markdown-it-py": {
       "licence": "MIT",
-      "version": "4.3.0"
+      "version": "4.4.0"
     },
     "markupsafe": {
       "licence": "BSD-3-Clause",
@@ -161,7 +162,7 @@
     },
     "mypy": {
       "licence": "MIT AND Apache-2.0 AND PSF-2.0 AND BSD-2-Clause",
-      "version": "2.4.1"
+      "version": "2.5.0"
     },
     "mypy-extensions": {
       "licence": "MIT",
@@ -177,7 +178,7 @@
     },
     "packaging": {
       "licence": "Apache-2.0 OR BSD-2-Clause",
-      "version": "26.3"
+      "version": "26.4"
     },
     "pathspec": {
       "licence": "MPL-2.0",
@@ -185,7 +186,7 @@
     },
     "pip": {
       "licence": "MIT",
-      "version": "26.3"
+      "version": "26.3.1"
     },
     "pip-api": {
       "licence": "Apache-2.0",
@@ -201,7 +202,7 @@
     },
     "platformdirs": {
       "licence": "MIT",
-      "version": "4.14.5"
+      "version": "4.16.0"
     },
     "pluggy": {
       "licence": "MIT",
@@ -217,11 +218,11 @@
     },
     "pygments": {
       "licence": "BSD-2-Clause",
-      "version": "2.21.0"
+      "version": "2.21.1"
     },
     "pyparsing": {
       "licence": "MIT",
-      "version": "3.3.3"
+      "version": "3.3.4"
     },
     "pytest": {
       "licence": "MIT",
@@ -241,7 +242,7 @@
     },
     "python-discovery": {
       "licence": "MIT",
-      "version": "1.9.5"
+      "version": "1.9.15"
     },
     "python-magic": {
       "licence": "MIT",
@@ -249,7 +250,7 @@
     },
     "pyyaml": {
       "licence": "MIT",
-      "version": "6.0.3"
+      "version": "6.0.5"
     },
     "referencing": {
       "licence": "MIT",
@@ -285,7 +286,7 @@
     },
     "ruff": {
       "licence": "MIT",
-      "version": "0.17.5"
+      "version": "0.17.8"
     },
     "setuptools": {
       "licence": "MIT",
@@ -309,7 +310,7 @@
     },
     "tomlkit": {
       "licence": "MIT",
-      "version": "0.15.2"
+      "version": "0.15.3"
     },
     "types-defusedxml": {
       "licence": "Apache-2.0",
@@ -317,11 +318,11 @@
     },
     "types-jsonschema": {
       "licence": "Apache-2.0",
-      "version": "4.26.0.20261006"
+      "version": "4.26.0.20261220"
     },
     "types-pyyaml": {
       "licence": "Apache-2.0",
-      "version": "6.0.12.20261113"
+      "version": "6.0.12.20261220"
     },
     "typing-extensions": {
       "licence": "PSF-2.0",
@@ -329,7 +330,7 @@
     },
     "typos": {
       "licence": "Apache-2.0 OR MIT",
-      "version": "1.52.2"
+      "version": "1.53.0"
     },
     "tzdata": {
       "licence": "Apache-2.0",
@@ -341,11 +342,11 @@
     },
     "urllib3": {
       "licence": "MIT",
-      "version": "2.8.0"
+      "version": "2.8.1"
     },
     "virtualenv": {
       "licence": "MIT",
-      "version": "21.15.6"
+      "version": "21.19.0"
     },
     "webcolors": {
       "licence": "BSD-3-Clause",
@@ -353,7 +354,7 @@
     },
     "zizmor": {
       "licence": "MIT",
-      "version": "1.32.0"
+      "version": "1.33.1"
     }
   },
   "schema": "loop-timing-witness.dependency-licences.v2",

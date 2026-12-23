@@ -117,7 +117,7 @@
     },
     "jsonpointer": {
       "licence": "BSD-3-Clause",
-      "version": "3.12"
+      "version": "3.13"
     },
     "jsonschema": {
       "licence": "MIT",
@@ -313,11 +313,11 @@
     },
     "types-jsonschema": {
       "licence": "Apache-2.0",
-      "version": "4.26.0.20261220"
+      "version": "4.26.0.20261223"
     },
     "types-pyyaml": {
       "licence": "Apache-2.0",
-      "version": "6.0.12.20261220"
+      "version": "6.0.12.20261223"
     },
     "typing-extensions": {
       "licence": "PSF-2.0",

@@ -55,7 +55,7 @@ Loop Timing Witness — changelog
 - The development lock moves 30 packages to their newest releases, among them Ruff 0.17.8, mypy
   2.5.0, coverage 7.18.0, typos 1.53.0, clang-format 23.1.8, zizmor 1.33.1, cyclonedx-bom 9.0.2,
   PyYAML 6.0.5, filelock 4.7.0 and virtualenv 21.19.0. Both locks are regenerated with uv 0.14.0
-  and share one upload cut-off, 2026-12-23T12:00Z; the runtime lock resolves unchanged.
+  and share one upload cut-off, 2026-12-23T18:00Z; the runtime lock resolves unchanged.
   clang-format 23.1.8 changes no enrolled source.
 - The analysis crate moves to rustix 1.1.7, sha2 0.11.3 and the newest compatible releases of its
   indirect dependencies; the notices and the reviewed licence record follow, every licence text is

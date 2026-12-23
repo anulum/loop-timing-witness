@@ -57,6 +57,9 @@ Loop Timing Witness — changelog
   PyYAML 6.0.5, filelock 4.7.0 and virtualenv 21.19.0. Both locks are regenerated with uv 0.14.0
   and share one upload cut-off, 2026-12-23T00:00Z; the runtime lock resolves unchanged.
   clang-format 23.1.8 changes no enrolled source.
+- The analysis crate moves to rustix 1.1.7, sha2 0.11.3 and the newest compatible releases of its
+  indirect dependencies; the notices and the reviewed licence record follow, every licence text is
+  unchanged.
 - The native crates build with Rust 1.100.1, also their minimum supported version; every hosted
   workflow, the container, the toolchain files, the source enrolment pin and the guides move with
   them.

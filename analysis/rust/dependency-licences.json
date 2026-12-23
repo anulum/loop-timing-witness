@@ -1,15 +1,15 @@
 {
   "notices_ref": {
-    "byte_length": 35341,
-    "sha256": "535a3e618fff892549b47d648589a801ab39c40d6ed644ae12698648ed12ed05"
+    "byte_length": 37932,
+    "sha256": "4aa9064810db8b0b99ae59ab6d55179b392b0be582b8879ee3a5257d3854d11f"
   },
   "packages": {
     "bitflags@2.13.2": {
       "checksum": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
       "licence": "MIT"
     },
-    "block-buffer@0.12.1": {
-      "checksum": "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa",
+    "block-buffer@0.12.3": {
+      "checksum": "43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88",
       "licence": "MIT"
     },
     "cfg-if@1.0.5": {
@@ -20,8 +20,8 @@
       "checksum": "be95d4a884358a21a199689323c29e9256b4a1b315e22f183d155422041d3a9a",
       "licence": "MIT"
     },
-    "cpufeatures@0.3.1": {
-      "checksum": "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566",
+    "cpufeatures@0.3.2": {
+      "checksum": "792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f",
       "licence": "MIT"
     },
     "crypto-common@0.2.2": {
@@ -36,24 +36,24 @@
       "checksum": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
       "licence": "MIT"
     },
-    "hybrid-array@0.4.15": {
-      "checksum": "27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17",
+    "hybrid-array@0.4.16": {
+      "checksum": "bddab54b28b8a2c2c8b5c976a5a325b3f166910cf5b0f64f0a415e9317072a89",
       "licence": "MIT"
     },
     "itoa@1.0.19": {
       "checksum": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
       "licence": "MIT"
     },
-    "libc@0.2.191": {
-      "checksum": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+    "libc@0.2.192": {
+      "checksum": "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308",
       "licence": "MIT"
     },
     "linux-raw-sys@0.12.1": {
       "checksum": "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
       "licence": "MIT"
     },
-    "memchr@2.8.3": {
-      "checksum": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+    "memchr@2.8.4": {
+      "checksum": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
       "licence": "MIT"
     },
     "proc-macro2@1.0.107": {
@@ -64,8 +64,8 @@
       "checksum": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
       "licence": "MIT"
     },
-    "rustix@1.1.6": {
-      "checksum": "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa",
+    "rustix@1.1.7": {
+      "checksum": "78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51",
       "licence": "MIT"
     },
     "serde@1.0.230": {
@@ -84,8 +84,8 @@
       "checksum": "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc",
       "licence": "MIT"
     },
-    "sha2@0.11.1": {
-      "checksum": "47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19",
+    "sha2@0.11.3": {
+      "checksum": "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c",
       "licence": "MIT"
     },
     "syn@3.0.10": {
@@ -100,8 +100,16 @@
       "checksum": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
       "licence": "MIT AND Unicode-3.0"
     },
+    "windows-link@0.101.0": {
+      "checksum": "f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4",
+      "licence": "MIT"
+    },
     "windows-link@0.2.1": {
       "checksum": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+      "licence": "MIT"
+    },
+    "windows-sys@0.101.0": {
+      "checksum": "eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c",
       "licence": "MIT"
     },
     "windows-sys@0.61.2": {

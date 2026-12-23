@@ -46,9 +46,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## block-buffer 0.12.1
+## block-buffer 0.12.3
 
-Selected licence: `MIT`. Cargo archive SHA-256: `d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa`.
+Selected licence: `MIT`. Cargo archive SHA-256: `43e7eabd7bc4da18c621ff9b7b3c6709f373bc4894616cdc37a72d4cf98b5e88`.
 
 ```text
 Copyright (c) 2018-2025 The RustCrypto Project Developers
@@ -142,9 +142,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## cpufeatures 0.3.1
+## cpufeatures 0.3.2
 
-Selected licence: `MIT`. Cargo archive SHA-256: `5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566`.
+Selected licence: `MIT`. Cargo archive SHA-256: `792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f`.
 
 ```text
 Copyright (c) 2020-2026 The RustCrypto Project Developers
@@ -271,9 +271,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## hybrid-array 0.4.15
+## hybrid-array 0.4.16
 
-Selected licence: `MIT`. Cargo archive SHA-256: `27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17`.
+Selected licence: `MIT`. Cargo archive SHA-256: `bddab54b28b8a2c2c8b5c976a5a325b3f166910cf5b0f64f0a415e9317072a89`.
 
 ```text
 Copyright (c) 2022-2026 The RustCrypto Project Developers
@@ -333,9 +333,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## libc 0.2.191
+## libc 0.2.192
 
-Selected licence: `MIT`. Cargo archive SHA-256: `65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a`.
+Selected licence: `MIT`. Cargo archive SHA-256: `8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308`.
 
 ```text
 Copyright (c) The Rust Project Developers
@@ -395,9 +395,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## memchr 2.8.3
+## memchr 2.8.4
 
-Selected licence: `MIT`. Cargo archive SHA-256: `cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98`.
+Selected licence: `MIT`. Cargo archive SHA-256: `4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36`.
 
 ```text
 The MIT License (MIT)
@@ -483,9 +483,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## rustix 1.1.6
+## rustix 1.1.7
 
-Selected licence: `MIT`. Cargo archive SHA-256: `e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa`.
+Selected licence: `MIT`. Cargo archive SHA-256: `78fc28619c8989d5a51b5e9d2aa50debdfbb0ede0659b117f31a1bf800072f51`.
 
 ```text
 Permission is hereby granted, free of charge, to any
@@ -633,9 +633,9 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## sha2 0.11.1
+## sha2 0.11.3
 
-Selected licence: `MIT`. Cargo archive SHA-256: `47d7069beb7d6ac7b9acd1039986e73443f24234f41074da099d6f994ac9ad19`.
+Selected licence: `MIT`. Cargo archive SHA-256: `820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c`.
 
 ```text
 Copyright (c) 2016-2026 The RustCrypto Project Developers
@@ -825,9 +825,65 @@ Selected licence: `MIT`. Cargo archive SHA-256: `f0805222e57f7521d6a62e36fa9163b
     SOFTWARE
 ```
 
+## windows-link 0.101.0
+
+Selected licence: `MIT`. Cargo archive SHA-256: `f4e57b2aae53a240c62b65069a63eaf8d5fa747f5d0d8e670c5210a98847bce4`.
+
+```text
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+```
+
 ## windows-sys 0.61.2
 
 Selected licence: `MIT`. Cargo archive SHA-256: `ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc`.
+
+```text
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+```
+
+## windows-sys 0.101.0
+
+Selected licence: `MIT`. Cargo archive SHA-256: `eed2df9f5f458664c87437f6758f0d93085b06433bf66b2b84c23c19f3d2012c`.
 
 ```text
     MIT License

@@ -25,11 +25,11 @@ UNSUPPORTED_LOCK_NAMES: Final = frozenset(
 CARGO_AUDIT_INSTALL: Final = "cargo install cargo-audit --version 0.23.0 --locked"
 # The components named by rust-toolchain.toml are installed with the toolchain;
 # adding them to a minimal toolchain on first use has failed on hosted runners.
-# A runner can carry a partial 1.100.0 toolchain that conflicts with a component install, so the
+# A runner can carry a partial 1.100.1 toolchain that conflicts with a component install, so the
 # install starts after removing it (rustup succeeds when the toolchain is absent).
-RUST_TOOLCHAIN_UNINSTALL: Final = "rustup toolchain uninstall 1.100.0"
+RUST_TOOLCHAIN_UNINSTALL: Final = "rustup toolchain uninstall 1.100.1"
 RUST_TOOLCHAIN_INSTALL: Final = (
-    "rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy"
+    "rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy"
 )
 
 
@@ -99,7 +99,7 @@ def _step_findings(steps: list[Any], commands: list[str]) -> list[str]:
         != [
             RUST_TOOLCHAIN_UNINSTALL,
             RUST_TOOLCHAIN_INSTALL,
-            "rustup default 1.100.0",
+            "rustup default 1.100.1",
             CARGO_AUDIT_INSTALL,
             'test "$(cargo-audit --version)" = "cargo-audit 0.23.0"',
         ]

@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # Loop Timing Witness — development and test container
 
-# Ubuntu 26.04 with the exact apt packages the hosted workflows pin, Python 3.15.3, Rust 1.100.0 and
+# Ubuntu 26.04 with the exact apt packages the hosted workflows pin, Python 3.15.3, Rust 1.100.1 and
 # Go 1.27.5, for running the repository's builds, simulations and tests away from the hosted
 # runners. Every download is checked against a recorded SHA-256; rustup verifies the toolchains it
 # installs. tests/test_container_definition.py keeps the pins equal to the workflows'. Build and use
@@ -53,8 +53,8 @@ RUN curl -fsSL --retry 2 -o /tmp/rustup-init \
     && chmod +x /tmp/rustup-init \
     && /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain none \
     && rm /tmp/rustup-init \
-    && rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy \
+    && rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy \
       --component llvm-tools-preview --target wasm32-unknown-unknown --target riscv64imac-unknown-none-elf \
-    && rustup default 1.100.0
+    && rustup default 1.100.1
 
 WORKDIR /work

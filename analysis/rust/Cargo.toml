@@ -10,7 +10,7 @@
 name = "witness-analysis"
 version = "0.4.0"
 edition = "2024"
-rust-version = "1.100.0"
+rust-version = "1.100.1"
 publish = ["crates-io"]
 license = "AGPL-3.0-or-later"
 description = "Source-bound neural acquisition verification and CONTROL, COMPUTE and repeat campaign analysis for Loop Timing Witness"

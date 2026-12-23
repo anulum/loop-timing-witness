@@ -193,12 +193,12 @@ def _rust_consumer(directory: Path, source: Path, library: Path) -> Path:
         str(source),
     ]
     _run(
-        ["rustfmt", "+1.100.0", "--edition", "2024", "--check", str(source)],
+        ["rustfmt", "+1.100.1", "--edition", "2024", "--check", str(source)],
         directory,
         "rust-client-format",
     )
     _run(
-        ["rustc", "+1.100.0", *rust_arguments, "-o", str(rust_client)],
+        ["rustc", "+1.100.1", *rust_arguments, "-o", str(rust_client)],
         directory,
         "rust-client-build",
         extra_env={"RUSTC_BOOTSTRAP": "1"},
@@ -228,7 +228,7 @@ def _clippy_client(directory: Path, rust_arguments: list[str]) -> None:
         [
             "rustup",
             "run",
-            "1.100.0",
+            "1.100.1",
             "clippy-driver",
             *rust_arguments,
             "--emit=metadata",
@@ -288,15 +288,15 @@ def _pinned_toolchain(directory: Path) -> tuple[Path, Path]:
     tuple[Path, Path]
         The one host ``profiler_builtins`` archive and the LLVM tool directory.
     """
-    version = _run(["rustc", "+1.100.0", "-vV"], directory, "rust-version")
-    assert version.stdout.startswith(b"rustc 1.100.0 ")
+    version = _run(["rustc", "+1.100.1", "-vV"], directory, "rust-version")
+    assert version.stdout.startswith(b"rustc 1.100.1 ")
     host = next(
         line.removeprefix("host: ")
         for line in version.stdout.decode().splitlines()
         if line.startswith("host: ")
     )
     sysroot = Path(
-        _run(["rustc", "+1.100.0", "--print", "sysroot"], directory, "sysroot")
+        _run(["rustc", "+1.100.1", "--print", "sysroot"], directory, "sysroot")
         .stdout.decode()
         .strip()
     )
@@ -322,7 +322,7 @@ def _instrumented_adapter(directory: Path) -> tuple[Path, Path]:
     built = _run(
         [
             "cargo",
-            "+1.100.0",
+            "+1.100.1",
             "build",
             "--release",
             "--offline",
@@ -390,7 +390,7 @@ def _link_panic_client(directory: Path, archive: Path, profiler: Path) -> None:
     _run(
         [
             "rustc",
-            "+1.100.0",
+            "+1.100.1",
             "--crate-type",
             "rlib",
             "--edition",
@@ -473,7 +473,7 @@ def _core_tests(directory: Path) -> Path:
     core_run = _run(
         [
             "cargo",
-            "+1.100.0",
+            "+1.100.1",
             "test",
             "--offline",
             "--locked",

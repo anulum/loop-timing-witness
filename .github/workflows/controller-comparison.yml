@@ -39,11 +39,11 @@ jobs:
           .venv/bin/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-dev.txt
           .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps -e .
       - name: Install the pinned Rust toolchain
-        # Runners can carry a partial 1.100.0 that conflicts with a component install.
+        # Runners can carry a partial 1.100.1 that conflicts with a component install.
         run: |
-          rustup toolchain uninstall 1.100.0
-          rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
-          rustup default 1.100.0
+          rustup toolchain uninstall 1.100.1
+          rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+          rustup default 1.100.1
       - name: Build both actual native benchmark programs
         run: make controller-build
       - name: Measure both backends and retain runner context

@@ -58,8 +58,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --no-install-recommends --yes iverilog=12.0-3
           python -m venv .venv
-          .venv/bin/python -m pip install --require-hashes --no-deps -r requirements-build.txt
-          PYYAML_FORCE_LIBYAML=0 .venv/bin/python -m pip install --require-hashes --no-deps --no-build-isolation -r requirements-dev.txt
+          .venv/bin/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-dev.txt
           .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps -e .
           make python-wheelhouse
       - name: Exercise actual wheel and source-archive consumers with real RTL

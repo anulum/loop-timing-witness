@@ -51,8 +51,7 @@ jobs:
       - name: Install the hashed development lock
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install --require-hashes --no-deps -r requirements-build.txt
-          PYYAML_FORCE_LIBYAML=0 .venv/bin/python -m pip install --require-hashes --no-deps --no-build-isolation -r requirements-dev.txt
+          .venv/bin/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-dev.txt
           .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps -e .
       - name: Fetch exact native analysis dependencies
         run: cargo fetch --locked --manifest-path analysis/rust/Cargo.toml

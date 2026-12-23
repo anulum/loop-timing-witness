@@ -96,12 +96,12 @@ def test_committed_record_matches_the_committed_lock_in_a_subprocess(run_tool: R
 
 
 def test_committed_record_covers_every_lock_pin() -> None:
-    """The committed record and both locks have identical package sets and versions."""
+    """The committed record and its lock have identical package sets and versions."""
     record = json.loads(DEFAULT_POLICY.read_text(encoding="utf-8"))
     pins: dict[str, str] = {}
     for lock in record["lock_files"]:
         pins |= locked_pins((REPOSITORY_ROOT / lock).read_text(encoding="utf-8"))
-    assert record["lock_files"] == ["requirements-build.txt", "requirements-dev.txt"]
+    assert record["lock_files"] == ["requirements-dev.txt"]
     assert {name: entry["version"] for name, entry in record["packages"].items()} == pins
 
 
@@ -119,7 +119,7 @@ def test_absolute_lock_file_is_refused_by_public_cli(tmp_path: Path, run_tool: R
     lock = tmp_path / "requirements-dev.txt"
     lock.write_bytes(original)
     document = json.loads(DEFAULT_POLICY.read_text(encoding="utf-8"))
-    document["lock_files"] = ["requirements-build.txt", str(lock)]
+    document["lock_files"] = ["requirements-dev.txt", str(lock)]
     policy = tmp_path / "licences.json"
     policy.write_text(json.dumps(document), encoding="utf-8")
     result = run_tool("check_dependency_licences", str(policy))

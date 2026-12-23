@@ -9,10 +9,9 @@
 """Fail closed when the development lock and its reviewed licence record disagree.
 
 ``development-dependency-licences.json`` records, for every package pinned in
-the development locks it names (``requirements-build.txt`` and
-``requirements-dev.txt``), the exact version and the SPDX licence expression
-established by reading the package's licence files and index metadata. The
-guard proves that:
+the development locks it names (``requirements-dev.txt``), the exact version
+and the SPDX licence expression established by reading the package's licence
+files and index metadata. The guard proves that:
 
 - every pinned package has exactly one record and every record has a pin, with
   identical versions, so no dependency enters or changes without a licence

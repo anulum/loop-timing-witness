@@ -433,10 +433,10 @@ def test_publishable_text_uses_no_self_applied_quality_terms() -> None:
     assert offenders == {}
 
 
-def test_licence_record_lists_the_lock_files_and_json_is_reuse_annotated() -> None:
-    """The licence record names both locks; every JSON document is annotated in REUSE.toml."""
+def test_licence_record_lists_the_lock_file_and_json_is_reuse_annotated() -> None:
+    """The licence record names its lock; every JSON document is annotated in REUSE.toml."""
     record = json.loads(publishable_text("development-dependency-licences.json"))
-    assert record["lock_files"] == ["requirements-build.txt", "requirements-dev.txt"]
+    assert record["lock_files"] == ["requirements-dev.txt"]
     reuse = tomllib.loads(publishable_text("REUSE.toml"))
     patterns = [_reuse_pattern(item) for entry in reuse["annotations"] for item in entry["path"]]
     json_files = [name for name in candidate_files(REPOSITORY_ROOT) if name.endswith(".json")]

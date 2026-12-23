@@ -51,8 +51,7 @@ controller-fuzz: controller-fuzz-build
 
 venv:
 	$(PYTHON_BOOTSTRAP) -m venv .venv
-	$(VENV)/python -m pip install --require-hashes --no-deps -r requirements-build.txt
-	PYYAML_FORCE_LIBYAML=0 $(VENV)/python -m pip install --require-hashes --no-deps --no-build-isolation -r requirements-dev.txt
+	$(VENV)/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-dev.txt
 	$(VENV)/python -m pip install --no-index --no-build-isolation --no-deps -e .
 
 python-wheelhouse:

@@ -60,10 +60,8 @@ On a host slower than the reference profile, set `WITNESS_HOST_TIMEOUT_SCALE` (s
 
 - Python 3.15 in `.venv`, created by `make venv` from `requirements-dev.txt`, which pins every
   development package with its hashes and is installed with `pip install --require-hashes`.
-  PyYAML publishes no CPython 3.15 wheel, so it is built from its hashed source distribution
-  without build isolation: `make venv` first installs the hash-pinned setuptools of
-  `requirements-build.txt`, and `PYYAML_FORCE_LIBYAML=0` builds the same pure-Python package
-  on every host.
+  Every package comes from a published wheel: `--only-binary=:all:` refuses a source
+  distribution, so no package is built on the host.
 - Flit Core 4.2.0 is the hash-pinned Python distribution build backend in the same development
   lock, with the current complete-chain upload cut-off recorded in both lock headers.
 - Icarus Verilog 12.0 (`iverilog` and `vvp`), Ubuntu 26.04 package `12.0-3`, to compile the

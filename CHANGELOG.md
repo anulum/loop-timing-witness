@@ -63,9 +63,9 @@ Loop Timing Witness — changelog
 - The native crates build with Rust 1.100.1, also their minimum supported version; every hosted
   workflow, the container, the toolchain files, the source enrolment pin and the guides move with
   them.
-- Hosted workflows use codeql-action 4.39.7, upload-pages-artifact 5.0.1, CPython 3.15.3, Go 1.27.5
-  and OpenSSL 3.5.5-1ubuntu3.8. The container definition follows with the Ubuntu 26.04 image and
-  packages of 2026-12-23, python-build-standalone 20261215 and rustup 1.29.4.
+- Hosted workflows use codeql-action 4.39.7, upload-pages-artifact 5.0.1, codecov-action 7.2.0,
+  CPython 3.15.3, Go 1.27.5 and OpenSSL 3.5.5-1ubuntu3.8. The container definition follows with the
+  Ubuntu 26.04 image and packages of 2026-12-23, python-build-standalone 20261215 and rustup 1.29.4.
 - The development environment installs from published wheels only (`--only-binary=:all:`). PyYAML
   6.0.5 publishes a CPython 3.15 wheel, so `requirements-build.txt`, which held the build backend
   for its source distribution, is removed with its audit and its licence record.

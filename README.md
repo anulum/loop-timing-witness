@@ -263,7 +263,7 @@ Its [versioned API reference](https://docs.rs/witness-controller/0.4.0/witness_c
 covers the PID state, coefficient validation and LQR step. Native execution and
 board adapters remain source tools; the AMP kernel is not a registry crate.
 
-From a source checkout with Python 3.15.2:
+From a source checkout with Python 3.15.3:
 
 ```bash
 make venv

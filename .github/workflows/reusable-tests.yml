@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Install the hashed development lock
         run: |
           python -m venv .venv
@@ -130,10 +130,10 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
       - name: Install pinned RTL, RV64, device-tree, Spike and native dependencies
         run: |
@@ -141,7 +141,7 @@ jobs:
           sudo apt-get install --no-install-recommends --yes clang-21=1:21.1.8-6ubuntu1 libclang-rt-21-dev=1:21.1.8-6ubuntu1 libstdc++-15-dev=15.2.0-16ubuntu1
           clang-21 --version
           clang++-21 --version
-          sudo apt-get install --no-install-recommends --yes iverilog=12.0-3 verilator=5.032-1 yosys=0.52-2 libssl-dev=3.5.5-1ubuntu3.7 libssl3t64=3.5.5-1ubuntu3.7 strace=6.19+ds-0ubuntu5
+          sudo apt-get install --no-install-recommends --yes iverilog=12.0-3 verilator=5.032-1 yosys=0.52-2 libssl-dev=3.5.5-1ubuntu3.8 libssl3t64=3.5.5-1ubuntu3.8 strace=6.19+ds-0ubuntu5
           # Boost.System is header-only since 1.69; Ubuntu 26.04 no longer ships its separate package.
           sudo apt-get install --no-install-recommends --yes \
             device-tree-compiler=1.7.2-2ubuntu1 gcc-riscv64-linux-gnu=4:15.2.0-5ubuntu1 \
@@ -325,7 +325,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - name: Install the hashed development lock
         run: |
           python -m venv .venv

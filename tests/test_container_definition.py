@@ -93,11 +93,11 @@ def test_toolchain_versions_equal_the_workflows() -> None:
     pythons = set(re.findall(r'python-version: "([^"]+)"', workflows))
     gos = set(re.findall(r'go-version: "([^"]+)"', workflows))
     rusts = set(re.findall(r"rustup toolchain install (\S+)", workflows))
-    assert pythons == {"3.15.2"}
-    assert gos == {"1.27.4"}
+    assert pythons == {"3.15.3"}
+    assert gos == {"1.27.5"}
     assert rusts == {"1.100.0"}
-    assert "cpython-3.15.2%2B" in container
-    assert "go1.27.4.linux-amd64.tar.gz" in container
+    assert "cpython-3.15.3%2B" in container
+    assert "go1.27.5.linux-amd64.tar.gz" in container
     assert set(re.findall(r"rustup toolchain install (\S+)", container)) == rusts
     assert "rustup default 1.100.0" in container
 

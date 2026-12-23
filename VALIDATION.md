@@ -44,8 +44,8 @@ truthfulness of the `architecture_only` state.
 
 The [`container/Dockerfile`](container/Dockerfile) definition reproduces this environment away
 from the hosted runners: Ubuntu 26.04 pinned by image digest, the exact apt packages the
-workflows pin, Python 3.15.2 (python-build-standalone 20261026), Rust 1.100.0 with the CI
-components and targets, and Go 1.27.4. Each download is checked against its recorded SHA-256
+workflows pin, Python 3.15.3 (python-build-standalone 20261215), Rust 1.100.0 with the CI
+components and targets, and Go 1.27.5. Each download is checked against its recorded SHA-256
 before use, and `tests/test_container_definition.py` keeps every pin equal to the workflows'.
 It runs as the image's unprivileged `ubuntu` user. A run that needs a real-time priority passes
 it in, as the hosted step does with `prlimit`:
@@ -97,7 +97,7 @@ On a host slower than the reference profile, set `WITNESS_HOST_TIMEOUT_SCALE` (s
   values nor modify process memory. Tracing starts with test-owned children and uses existing
   kernel permissions. A missing tracer fails the tests; no security settings are changed.
 - OpenSSL 3 headers and `libcrypto` are required for native artifact SHA-256 receipts. The
-  reusable test workflow installs `libssl-dev=3.5.5-1ubuntu3.7` and `libssl3t64=3.5.5-1ubuntu3.7`, prints the actual development
+  reusable test workflow installs `libssl-dev=3.5.5-1ubuntu3.8` and `libssl3t64=3.5.5-1ubuntu3.8`, prints the actual development
   and runtime packages, and links the adapters with `-lcrypto`. Native metadata records both
   header and runtime version numbers. This dependency belongs to the run adapters; it is not
   linked into the standalone C/Rust controller kernels.

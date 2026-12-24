@@ -10,7 +10,7 @@
 # Regenerate with uv 0.14.0:
 #   uv pip compile requirements-dev.in --python-version 3.15 \
 #     --python-platform x86_64-manylinux_2_28 --generate-hashes --no-header \
-#     --exclude-newer 2026-12-24T00:45:00Z \
+#     --exclude-newer 2026-12-24T08:30:00Z \
 #     --output-file requirements-dev.txt
 #
 # The upload cut-off makes the complete dependency resolution repeatable.
@@ -1617,9 +1617,9 @@ types-defusedxml==0.7.0.20260504 \
     --hash=sha256:2ab2828a3f97111ba1c16cee273ad4124a831fc9198c41bf8368ff6ea48ad300 \
     --hash=sha256:a959e3a0a43b93e464bd625d91ec9193a2703ddc10443bdd627792485fae0b10
     # via -r requirements-dev.in
-types-jsonschema==4.26.0.20261223 \
-    --hash=sha256:4e38dfcf2b43f85566371f9be0f7a4c20e34b72bc0d9f07e1d1d255ad7e637ba \
-    --hash=sha256:5bce92265d78c84d883e10af814007c84646e5b22f309a2acf851007c2373aeb
+types-jsonschema==4.26.0.20261224 \
+    --hash=sha256:321740e318035b9321dd2eeff88e4314c1c8ccedcc7f339f6012394eefe5462f \
+    --hash=sha256:faaa88682c9d07540199c5b20f1ebeab11e826e3aa4448c8963c3b386929947a
     # via -r requirements-dev.in
 types-pyyaml==6.0.12.20261223 \
     --hash=sha256:44e1b677c9ef8ef5aec744fcba218e7dc44e3d950ada971fdcbe447f617b46be \

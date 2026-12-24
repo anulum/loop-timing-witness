@@ -141,6 +141,8 @@ Loop Timing Witness — changelog
 - The workflows pin github/codeql-action at v4.39.5 for init, analyze and upload-sarif together,
   ossf/scorecard-action at v2.6.0 and actions/setup-go at v7.1.0, each by its release commit.
   CodeQL init and analyze move in one change because the analysis refuses mismatched halves.
+- The provenance header check accepts any end year from 2026 to the current one in UTC, the same
+  in both lines and in the copyright records of a sidecar.
 
 ### Fixed
 

@@ -11,19 +11,25 @@
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
+from datetime import UTC, datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
 import pytest
 
-from check_provenance_headers import HEADER_LINES, TITLE_PREFIX, audit, main
+from check_provenance_headers import FIRST_END_YEAR, TITLE_PREFIX, audit, header_lines, main
 from conftest import REPOSITORY_ROOT
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from conftest import MakeGitTree, RunTool
+
+HEADER_LINES = header_lines(FIRST_END_YEAR)
+LAST_OF_2026 = datetime(2026, 12, 31, 23, 59, 59, tzinfo=UTC)
+FIRST_OF_2027 = datetime(2027, 1, 1, tzinfo=UTC)
 
 
 def hash_header(title: str = "test file") -> str:
@@ -166,7 +172,8 @@ def test_brand_custody_fault_is_refused_by_the_cli(
         lines[0], lines[1] = lines[1], lines[0]
         attribution.write_text("\n".join(lines) + "\n")
     else:
-        attribution.write_text(attribution.read_text().replace(HEADER_LINES[2], "Changed owner"))
+        text = attribution.read_text()
+        attribution.write_text(re.sub(r"(?m)^© Concepts .*$", "Changed owner", text, count=1))
     result = run_tool("check_provenance_headers", str(root))
     assert result.returncode == 1
     assert finding in result.stdout
@@ -534,3 +541,115 @@ def test_json_attribution_file_kinds_refuse_the_public_candidate(
     assert relative + ".license: " in result.stdout
     assert "must be regular original files" in result.stdout
     assert result.stderr == ""
+
+
+def notice_tree(make_git_tree: MakeGitTree, name: str, concepts: int, code: int) -> Path:
+    """Build a tree with one file of a rule, whose notice carries the named end years.
+
+    Parameters
+    ----------
+    make_git_tree
+        Factory creating an actual isolated Git repository.
+    name
+        File whose rule is exercised.
+    concepts
+        End year of the concepts line and record.
+    code
+        End year of the code line and record.
+
+    Returns
+    -------
+    Path
+        Work tree with the file and, for a sidecar, the original it describes.
+    """
+    brand = "docs/assets/anulum_logo.png"
+    texts = {
+        "tool.py": hash_header() + "print('x')\n",
+        "rtl/witness.sv": slash_header() + "module witness; endmodule\n",
+        "runtime/memory.ld": linker_header() + "SECTIONS {}\n",
+        "page.md": markdown_header() + "\nText.\n",
+        "measurement-domain.json.license": json_attribution().decode("utf-8"),
+        brand + ".license": (REPOSITORY_ROOT / (brand + ".license")).read_text(encoding="utf-8"),
+    }
+    text = texts[name]
+    for start, year in (("(?:1996|1998)", concepts), ("2020", code)):
+        text, count = re.subn(rf"\b({start}[–-])20\d\d\b", rf"\g<1>{year}", text)
+        assert count
+    files: dict[str, str | bytes] = {name: text}
+    if name.endswith(".license"):
+        subject = name.removesuffix(".license")
+        files[subject] = (REPOSITORY_ROOT / subject).read_bytes()
+    return make_git_tree(files)
+
+
+RULES = (
+    "tool.py",
+    "rtl/witness.sv",
+    "runtime/memory.ld",
+    "page.md",
+    "measurement-domain.json.license",
+    "docs/assets/anulum_logo.png.license",
+)
+
+
+@pytest.mark.parametrize("name", RULES)
+@pytest.mark.parametrize(
+    ("now", "year", "accepted"),
+    [
+        (LAST_OF_2026, 2026, True),
+        (LAST_OF_2026, 2027, False),
+        (FIRST_OF_2027, 2025, False),
+        (FIRST_OF_2027, 2026, True),
+        (FIRST_OF_2027, 2027, True),
+        (FIRST_OF_2027, 2028, False),
+    ],
+)
+def test_end_year_runs_from_2026_to_the_current_utc_year(
+    make_git_tree: MakeGitTree, name: str, now: datetime, year: int, *, accepted: bool
+) -> None:
+    """Accept an unchanged 2026 notice and one of the running year on both sides of a new year."""
+    findings = audit(notice_tree(make_git_tree, name, year, year), now=now)
+    assert (findings == []) is accepted
+    assert all(finding.startswith(name.removesuffix(".license")) for finding in findings)
+
+
+@pytest.mark.parametrize("name", RULES)
+def test_both_parts_of_a_notice_carry_the_same_end_year(
+    make_git_tree: MakeGitTree, name: str
+) -> None:
+    """Refuse a notice of which only one line was brought to the new year."""
+    assert len(audit(notice_tree(make_git_tree, name, 2027, 2026), now=FIRST_OF_2027)) >= 1
+
+
+@pytest.mark.parametrize("name", RULES[-2:])
+def test_copyright_records_carry_the_end_year_of_their_notice(
+    make_git_tree: MakeGitTree, name: str
+) -> None:
+    """Refuse a sidecar whose records stayed behind the notice above them."""
+    root = notice_tree(make_git_tree, name, 2027, 2027)
+    sidecar = root / name
+    lines = sidecar.read_text(encoding="utf-8").replace("-2027 ", "-2026 ")
+    sidecar.write_text(lines, encoding="utf-8")
+    findings = audit(root, now=FIRST_OF_2027)
+    assert findings
+    assert all("lacks the canonical ownership fields" in finding for finding in findings)
+
+
+def test_end_year_is_counted_in_utc(make_git_tree: MakeGitTree) -> None:
+    """Refuse the new year while it has begun in one zone only."""
+    root = notice_tree(make_git_tree, "tool.py", 2027, 2027)
+    early = datetime(2027, 1, 1, 0, 30, tzinfo=timezone(timedelta(hours=1)))
+    assert len(audit(root, now=early)) == 1
+    assert audit(root, now=early + timedelta(hours=1)) == []
+
+
+def test_the_clock_is_read_when_no_time_is_given(
+    make_git_tree: MakeGitTree, run_tool: RunTool
+) -> None:
+    """Accept the running year from the public command and refuse the year after it."""
+    year = datetime.now(UTC).year
+    current = notice_tree(make_git_tree, "tool.py", year, year)
+    assert run_tool("check_provenance_headers", str(current)).returncode == 0
+    path = current / "tool.py"
+    path.write_text(path.read_text(encoding="utf-8").replace(f"–{year} ", f"–{year + 1} "))
+    assert run_tool("check_provenance_headers", str(current)).returncode == 1

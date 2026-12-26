@@ -309,7 +309,7 @@
     },
     "types-defusedxml": {
       "licence": "Apache-2.0",
-      "version": "0.7.0.20260504"
+      "version": "0.7.0.20261226"
     },
     "types-jsonschema": {
       "licence": "Apache-2.0",
@@ -317,7 +317,7 @@
     },
     "types-pyyaml": {
       "licence": "Apache-2.0",
-      "version": "6.0.12.20261223"
+      "version": "6.0.12.20261226"
     },
     "typing-extensions": {
       "licence": "PSF-2.0",

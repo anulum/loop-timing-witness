@@ -73,7 +73,14 @@ def _check_landing(output: Path) -> None:
     assert (output / "docs/assets/loop-timing-witness.webp").read_bytes() == (
         REPOSITORY_ROOT / "docs/assets/loop-timing-witness.webp"
     ).read_bytes()
-    for name in ("anulum_logo_company.jpg", "anulum_logo.png", "fortis_studio_logo.jpg"):
+    for name in (
+        "anulum_logo_company.jpg",
+        "anulum_logo.png",
+        "fortis_studio_logo.jpg",
+        "loop-timing-witness_header.png",
+        "protoscience_logo.png",
+        "brand/anulum_aaa_transparent.png",
+    ):
         asset = "docs/assets/" + name
         assert (output / asset).read_bytes() == (REPOSITORY_ROOT / asset).read_bytes()
         assert f'src="./{asset}"' in landing

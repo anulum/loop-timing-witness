@@ -23,6 +23,10 @@ The repository is licensed under **AGPL-3.0-or-later**; the text is in
 **commercial licence** is available for uses the AGPL does not suit; contact
 protoscience@anulum.li. Licensing metadata follows REUSE 3.x; see [`REUSE.toml`](REUSE.toml).
 
+The owner's marks in `docs/assets/` stand under
+[their own licence](LICENSES/LicenseRef-Owner-Supplied-Emblem.txt), which grants no redistribution or
+trademark licence. The record beside each image names it.
+
 ## Third-party material
 
 - **Vendored source:** none.

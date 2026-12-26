@@ -19,7 +19,14 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from check_provenance_headers import FIRST_END_YEAR, TITLE_PREFIX, audit, header_lines, main
+from check_provenance_headers import (
+    BRAND_ASSET_DIGESTS,
+    FIRST_END_YEAR,
+    TITLE_PREFIX,
+    audit,
+    header_lines,
+    main,
+)
 from conftest import REPOSITORY_ROOT
 
 if TYPE_CHECKING:
@@ -108,17 +115,15 @@ def test_repository_passes_in_a_subprocess(run_tool: RunTool) -> None:
     assert completed.stdout.strip() == "provenance-headers: PASS"
 
 
-@pytest.mark.parametrize(
-    "name", ["anulum_logo_company.jpg", "anulum_logo.png", "fortis_studio_logo.jpg"]
-)
+@pytest.mark.parametrize("name", sorted(BRAND_ASSET_DIGESTS))
 def test_original_brand_image_and_attribution_pass_the_cli(
     name: str, make_git_tree: MakeGitTree, run_tool: RunTool
 ) -> None:
     """The registered original image and its actual attribution are admitted."""
     root = make_git_tree({})
-    image = root / "docs/assets" / name
+    image = root / name
     image.parent.mkdir(parents=True)
-    original = REPOSITORY_ROOT / "docs/assets" / name
+    original = REPOSITORY_ROOT / name
     shutil.copyfile(original, image)
     shutil.copyfile(
         original.with_name(original.name + ".license"), image.with_name(image.name + ".license")
@@ -136,6 +141,7 @@ def test_original_brand_image_and_attribution_pass_the_cli(
         ("missing-attribution", "original image and UTF-8 attribution sidecar are required"),
         ("non-utf8-attribution", "original image and UTF-8 attribution sidecar are required"),
         ("changed-owner", "attribution sidecar lacks the canonical ownership fields"),
+        ("general-licence", "attribution sidecar lacks the canonical ownership fields"),
         ("missing-title", "attribution sidecar lacks the canonical ownership fields"),
         ("wrong-title", "header line 7 must read"),
         ("reordered-header", "attribution sidecar lacks the canonical ownership fields"),
@@ -164,6 +170,9 @@ def test_brand_custody_fault_is_refused_by_the_cli(
         attribution.write_bytes(b"\xff")
     elif fault == "missing-title":
         attribution.write_text("\n".join(HEADER_LINES) + "\n")
+    elif fault == "general-licence":
+        header = [*HEADER_LINES, *attribution.read_text().splitlines()[len(HEADER_LINES) :]]
+        attribution.write_text("\n".join(header) + "\n")
     elif fault == "wrong-title":
         text = attribution.read_text()
         attribution.write_text(text.replace(TITLE_PREFIX, "Other project: "))
@@ -177,6 +186,67 @@ def test_brand_custody_fault_is_refused_by_the_cli(
     result = run_tool("check_provenance_headers", str(root))
     assert result.returncode == 1
     assert finding in result.stdout
+
+
+# The expected first line of a record is data here, not this file's licence statement.
+# REUSE-IgnoreStart
+def test_the_marks_of_the_owner_stand_under_their_own_licence() -> None:
+    """Every image of the brand names the mark licence, the header image the source licence too."""
+    mark = "LicenseRef-Owner-Supplied-Emblem"
+    header = "docs/assets/loop-timing-witness_header.png"
+    named = {
+        name: (REPOSITORY_ROOT / (name + ".license")).read_text(encoding="utf-8").splitlines()[0]
+        for name in BRAND_ASSET_DIGESTS
+    }
+    assert header in named
+    assert named == {
+        name: "SPDX-License-Identifier: "
+        + ("AGPL-3.0-or-later AND " if name == header else "")
+        + mark
+        for name in BRAND_ASSET_DIGESTS
+    }
+    assert (REPOSITORY_ROOT / "LICENSES" / (mark + ".txt")).is_file()
+
+
+# REUSE-IgnoreEnd
+
+
+def describing_parts(data: bytes) -> bytes:
+    """Return what can describe an image: PNG chunks but pixels, JPEG segments, or a whole SVG.
+
+    Parameters
+    ----------
+    data
+        Complete image file. Compressed pixels are left out: they can spell a name by chance.
+
+    Returns
+    -------
+    bytes
+        The describing bytes.
+    """
+    if data.startswith(b"\x89PNG"):
+        parts, position = [], 8
+        while position < len(data):
+            end = position + 8 + int.from_bytes(data[position : position + 4])
+            if data[position + 4 : position + 8] != b"IDAT":
+                parts.append(data[position + 8 : end])
+            position = end + 4
+        return b"".join(parts)
+    if data.startswith(b"\xff\xd8"):
+        position = 2
+        while data[position + 1] != 0xDA:
+            position += 2 + int.from_bytes(data[position + 2 : position + 4])
+        return data[:position]
+    return data
+
+
+@pytest.mark.parametrize("name", sorted(BRAND_ASSET_DIGESTS))
+def test_no_brand_image_names_the_program_that_wrote_it(name: str) -> None:
+    """The metadata of the images names their author and title, never a tool or its vendor."""
+    tools = re.compile(
+        rb"adobe photoshop|illustrator|inkscape|sodipodi|imagemagick|gimp|figma", re.IGNORECASE
+    )
+    assert tools.search(describing_parts((REPOSITORY_ROOT / name).read_bytes())) is None
 
 
 def test_compliant_files_of_every_rule_pass(make_git_tree: MakeGitTree) -> None:

@@ -8,6 +8,10 @@ Contact: www.anulum.li | protoscience@anulum.li
 Loop Timing Witness — README
 -->
 
+<p align="center">
+  <img src="docs/assets/loop-timing-witness_header.png" width="1280" alt="Loop Timing Witness: Loop latency, jitter, deadlines and energy">
+</p>
+
 # Loop Timing Witness
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-anulum-ea4aaa?logo=github-sponsors)](https://github.com/sponsors/anulum)
@@ -387,7 +391,18 @@ Support the project through [GitHub Sponsors](https://github.com/sponsors/anulum
 [TWINT](https://go.twint.ch/1/e/tw?tw=acq.lJTAypb8SL2s8vPg7fL0ubi2C220ajOH0BEQn1aKfEJIiIakLpt8jlEv8XdQ9tCp.).
 For commercial licensing, [contact Anulum](https://anulum.li/contact.html).
 
-<p>
-  <img src="docs/assets/anulum_logo_company.jpg" alt="Anulum" width="220">
-  <img src="docs/assets/fortis_studio_logo.jpg" alt="Fortis Studio" width="180">
+<p align="center">
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/protoscience_logo.png" height="44" alt="PROTOSCIENCE">
+  </a>
+  <br><br>
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/brand/anulum_aaa_transparent.png" height="70" alt="ANULUM">
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://www.anulum.li">
+    <img src="docs/assets/fortis_studio_logo.jpg" height="70" alt="Fortis Studio">
+  </a>
+  <br>
+  <em>Developed by <a href="https://www.anulum.li">ANULUM</a> / Fortis Studio under PROTOSCIENCE</em>
 </p>

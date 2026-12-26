@@ -44,6 +44,10 @@ Loop Timing Witness — changelog
 
 ### Changed
 
+- The README opens with the header of the project and closes with the owner's marks, which lie in
+  `docs/assets/brand/`.
+- The logos stand under `LicenseRef-Owner-Supplied-Emblem` instead of the AGPL, as in the other
+  repositories of the group. Copies from earlier releases keep the licence they came with.
 - The CI cache of the built Spike simulator is keyed by the runner image, the compilers, the shard
   job's environment and the text of the package and build steps (`tools/spike_cache_key.py`)
   instead of the digest of the whole test workflow, so an action update no longer rebuilds Spike
@@ -147,6 +151,7 @@ Loop Timing Witness — changelog
 
 ### Fixed
 
+- Two logo files no longer name in their metadata the program that wrote them.
 - The analysis crate moves serde, serde_core and serde_derive to 1.0.230, because 1.0.229 was
   yanked, and serde_json to 1.0.157, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (a stack
   overflow when parsing untrusted input) and RUSTSEC-2026-0659 (a non-UTF-8 error message for a

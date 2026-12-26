@@ -23,7 +23,7 @@ repos:
       - id: check-added-large-files
         args: ["--maxkb=256"]
         # Original brand bytes and attribution are admitted by the provenance guard.
-        exclude: ^docs/assets/(anulum_logo_company\.jpg|anulum_logo\.png)$
+        exclude: ^docs/assets/(anulum_logo_company\.jpg|anulum_logo\.png|brand/anulum_aaa_transparent\.png)$
       - id: check-case-conflict
       - id: check-executables-have-shebangs
       - id: check-json

@@ -423,9 +423,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## proc-macro2 1.0.107
+## proc-macro2 1.0.109
 
-Selected licence: `MIT`. Cargo archive SHA-256: `985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9`.
+Selected licence: `MIT`. Cargo archive SHA-256: `34611df00ec4384840ce3db3961b9140195898b223594a99760834a95c39a2b0`.
 
 ```text
 Permission is hereby granted, free of charge, to any

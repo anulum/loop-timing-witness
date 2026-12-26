@@ -24,7 +24,7 @@ the earlier Rust 1.98.1 build; they are historical evidence and do not certify a
 compiler. These counts exclude benchmark harnesses and SystemVerilog. They establish
 host execution coverage, not board qualification.
 
-Production Rust builds use 1.100.1. Stable LLVM coverage additionally reports complete line,
+Production Rust builds use 1.101.0. Stable LLVM coverage additionally reports complete line,
 region and function coverage for the library and CLI, but does not instrument branches.
 The separate branch analysis uses `nightly-2026-08-21`, with `llvm-tools-preview`, without
 changing the production compiler or disabling any branch. GCC 15.2.0 (the hosted Ubuntu
@@ -76,7 +76,7 @@ test keep it. The target's outputs stay in ignored `build/c-controller-coverage`
 ## Rust controller gate
 
 `make controller-tests` then runs `make controller-rust-coverage`. It uses the
-instrumentation of the native analysis gate, the production Rust 1.100.1 compiler with
+instrumentation of the native analysis gate, the production Rust 1.101.0 compiler with
 `RUSTC_BOOTSTRAP=1` and `-C instrument-coverage -Z coverage-options=branch`. The target:
 
 1. runs the crate's own tests (`cargo test`) instrumented in its own target directory and
@@ -322,13 +322,13 @@ HSS/Linux ownership or board acceptance.
 ## Freestanding Rust C ABI coverage
 
 `tests/test_amp_rust_branch_coverage.py` builds the original safe core and C ABI adapter
-with Rust 1.100.1 source coverage, then runs the real C API and PID/LQR stream clients.
+with Rust 1.101.0 source coverage, then runs the real C API and PID/LQR stream clients.
 It also runs the safe core's public Rust API tests and links a test-owned no-std panic
 producer to the adapter's unchanged panic handler. The host-only panic sink flushes the
 actual profile before exiting. The test merges those profiles with the matching toolchain's
 `llvm-profdata` and requires positive, fully covered line, region, function and branch
 counts for both original Rust source files. `RUSTC_BOOTSTRAP=1` is scoped to the profile
-builds solely to enable Rust 1.100.1's unstable branch instrumentation option; production
+builds solely to enable Rust 1.101.0's unstable branch instrumentation option; production
 builds and their warning gates retain their normal compiler settings. This is host source
 coverage. The separately compiled RV64 fault in `tests/test_amp_rust_panic.py` exercises
 the public target refusal path, but does not export target coverage counters or qualify

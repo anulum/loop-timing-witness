@@ -1,7 +1,7 @@
 {
   "notices_ref": {
     "byte_length": 37932,
-    "sha256": "4aa9064810db8b0b99ae59ab6d55179b392b0be582b8879ee3a5257d3854d11f"
+    "sha256": "7743c81c8718257b79da7ac8c38a605f2a89e3967a12054981671b3251677fbc"
   },
   "packages": {
     "bitflags@2.13.2": {
@@ -56,8 +56,8 @@
       "checksum": "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36",
       "licence": "MIT"
     },
-    "proc-macro2@1.0.107": {
-      "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+    "proc-macro2@1.0.109": {
+      "checksum": "34611df00ec4384840ce3db3961b9140195898b223594a99760834a95c39a2b0",
       "licence": "MIT"
     },
     "quote@1.0.47": {

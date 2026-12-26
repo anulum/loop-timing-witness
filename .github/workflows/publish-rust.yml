@@ -58,12 +58,12 @@ jobs:
               print(f"Verified {name}: {latest['html_url']}")
           PY
       - name: Install the exact native and package-consumer toolchains
-        # Runners can carry a partial 1.100.1 that conflicts with a component install.
+        # Runners can carry a partial 1.101.0 that conflicts with a component install.
         run: |
-          rustup toolchain uninstall 1.100.1
-          rustup toolchain install 1.100.1 --profile minimal --component clippy --component rustfmt
-          rustup default 1.100.1
-          rustup target add --toolchain 1.100.1 wasm32-unknown-unknown riscv64imac-unknown-none-elf
+          rustup toolchain uninstall 1.101.0
+          rustup toolchain install 1.101.0 --profile minimal --component clippy --component rustfmt
+          rustup default 1.101.0
+          rustup target add --toolchain 1.101.0 wasm32-unknown-unknown riscv64imac-unknown-none-elf
           python -m venv .venv
           .venv/bin/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-dev.txt
           .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps -e .
@@ -76,7 +76,7 @@ jobs:
             cargo doc --offline --locked --no-deps --manifest-path controllers/rust/Cargo.toml
           .venv/bin/pytest tests/test_rust_package_consumer.py
       - name: Verify the actual crate before publication
-        # Cargo 1.100's dry-run publish keeps its crate under target/package/tmp-crate; packaging the verified
+        # Cargo 1.101's dry-run publish keeps its crate under target/package/tmp-crate; packaging the verified
         # sources again writes the same bytes to the retained path.
         run: |
           cargo publish --dry-run --locked --manifest-path controllers/rust/Cargo.toml

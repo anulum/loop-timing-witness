@@ -58,9 +58,9 @@ Loop Timing Witness — changelog
   and share one upload cut-off, 2026-12-24T08:30Z; the runtime lock resolves unchanged.
   clang-format 23.1.8 changes no enrolled source.
 - The analysis crate moves to rustix 1.1.7, sha2 0.11.3 and the newest compatible releases of its
-  indirect dependencies; the notices and the reviewed licence record follow, every licence text is
-  unchanged.
-- The native crates build with Rust 1.100.1, also their minimum supported version; every hosted
+  indirect dependencies, among them proc-macro2 1.0.109; the notices and the reviewed licence
+  record follow, every licence text is unchanged.
+- The native crates build with Rust 1.101.0, also their minimum supported version; every hosted
   workflow, the container, the toolchain files, the source enrolment pin and the guides move with
   them.
 - Hosted workflows use codeql-action 4.39.7, upload-pages-artifact 5.0.1, codecov-action 7.2.0,

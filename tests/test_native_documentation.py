@@ -131,7 +131,7 @@ def test_relocated_original_crates_select_the_pinned_compiler(tmp_path: Path) ->
         timeout=scaled(30),
     )
     assert version.returncode == 0, version.stdout + version.stderr
-    assert version.stdout.startswith("rustc 1.100.1 ")
+    assert version.stdout.startswith("rustc 1.101.0 ")
     for relative in CRATES:
         result = subprocess.run(
             [

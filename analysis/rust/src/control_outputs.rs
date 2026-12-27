@@ -253,3 +253,7 @@ pub(crate) fn csv_table(columns: &[&str], rows: &[Map<String, Value>]) -> Vec<u8
     }
     text.into_bytes()
 }
+
+#[cfg(test)]
+#[path = "../tests/unit/control_outputs.rs"]
+mod tests;

@@ -9,7 +9,8 @@
 """Build the CSV, decimal and series corpora from Python and hold them committed.
 
 ``control-csv-cases.json`` holds texts with the records ``csv.reader`` gives
-and the error that stops it. ``control-series-cases.json`` holds measurement
+and the error that stops it, and the report tables Python writes for cells
+that need every quoting rule. ``control-series-cases.json`` holds measurement
 and count cells with Python's values or refusals, decimal operations with
 their exact results, and tracking, observed tracking and energy series with
 Python's metrics or refusals. The native crate's unit tests read both files.
@@ -31,6 +32,7 @@ from conftest import REPOSITORY_ROOT
 from loop_timing_witness.event_stream import Event
 from loop_timing_witness.host_profile import scaled
 from loop_timing_witness.manifest_io import load_json_object
+from loop_timing_witness.report_outputs import csv_table_bytes
 from loop_timing_witness.run_series import count, energy_per_cycle, measurement, tracking_error
 from loop_timing_witness.tracking_observations import observed_tracking_error
 
@@ -161,7 +163,7 @@ def csv_corpus() -> dict[str, Any]:
     Returns
     -------
     dict[str, Any]
-        Texts with their records and stopping errors.
+        Texts with their records and stopping errors, and written tables.
     """
     texts = [
         "",
@@ -191,7 +193,40 @@ def csv_corpus() -> dict[str, Any]:
         "\x00,\x0b\x0c\x1c\x85" + chr(0x2028) + "\n",
     ]
     cases = [_packed(_records(text)) for text in texts]
-    return {"schema": "loop-timing-witness.control-csv-cases.v1", "cases": cases}
+    return {
+        "schema": "loop-timing-witness.control-csv-cases.v1",
+        "cases": cases,
+        "tables": [_table(cells) for cells in _TABLE_CELLS],
+    }
+
+
+_TABLE_CELLS: Final = (
+    ("plain", "with space", ""),
+    ("a,b", 'say "x"', '"'),
+    ("line\nfeed", "carriage\rreturn", "both\r\nends"),
+    ("last line feed\n", ",", '",\n"'),
+    (None, 7, 0.5),
+    ("é,ü", " leading", "tab\tstop"),
+)
+
+
+def _table(cells: tuple[object, ...]) -> dict[str, Any]:
+    """Return one report table with its text as Python writes it.
+
+    Parameters
+    ----------
+    cells
+        Cells of the only row, one per column.
+
+    Returns
+    -------
+    dict[str, Any]
+        Columns, the row as a mapping without its missing column, and the text.
+    """
+    columns = (*(f"column_{index}" for index in range(len(cells))), "missing")
+    row = dict(zip(columns, cells, strict=False))
+    text = csv_table_bytes(columns, [row]).decode("utf-8")
+    return {"columns": list(columns), "rows": [row], "text": text}
 
 
 def _packed(value: object) -> object:

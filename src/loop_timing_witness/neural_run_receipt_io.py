@@ -12,9 +12,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from jsonschema import Draft202012Validator
-
 from .neural_event_stream import NeuralCaptureRefusalError
+from .schema_validator import SchemaValidator
 from .strict_json import parse_json_object
 
 UNSIGNED = {"type": "integer", "minimum": 0, "maximum": 65535}
@@ -84,7 +83,7 @@ def decode_actual_receipt(raw: bytes, name: str, fields: dict[str, Any]) -> dict
         "properties": fields,
         "required": list(fields),
     }
-    if not _exact_integer_numbers(value) or list(Draft202012Validator(schema).iter_errors(value)):
+    if not _exact_integer_numbers(value) or list(SchemaValidator(schema).iter_errors(value)):
         message = f"Invalid complete actual receipt: {name}."
         raise NeuralCaptureRefusalError(message)
     return value

@@ -68,8 +68,6 @@ LONG_PATHS: Final[dict[tuple[str | int, ...], tuple[str, ...]]] = {
 }
 NOT_JSON: Final = "Neural manifest must contain a strict UTF-8 JSON object."
 NOT_CLOSED: Final = "Neural manifest violates its closed schema or exact integer contract."
-NOT_EXACT: Final = "Neural run identity and source pins require exact grammar."
-NOT_DIGEST: Final = "Neural file reference requires an exact lowercase SHA-256."
 NOT_PORTABLE: Final = "Neural file reference requires a bounded portable within-run path."
 REPEATED: Final = "Neural source references contain a duplicate path."
 KINDS: Final = ("absent", "directory", "symlink", "fifo", "nul")
@@ -79,13 +77,11 @@ IRREGULAR: Final = "Neural manifest must be a regular file."
 NUL: Final = "Neural manifest path contains an invalid NUL character."
 # The first defect each crafted ordering case is refused for.
 FIRST_DEFECTS: Final = {
-    "every source before the repeated path": NOT_DIGEST,
-    "bad path before a later digest": NOT_PORTABLE,
-    "digest before path in one reference": NOT_DIGEST,
-    "first root reference first": NOT_PORTABLE,
-    "root references before channels": NOT_PORTABLE,
-    "sources before root references": NOT_PORTABLE,
-    "identity before references": NOT_EXACT,
+    "every source before the repeated path": NOT_PORTABLE,
+    "repeated source before a root reference": REPEATED,
+    "schema before a source path": NOT_CLOSED,
+    "schema before a repeated source": NOT_CLOSED,
+    "schema before a root reference": NOT_CLOSED,
 }
 
 
@@ -417,7 +413,7 @@ def _value_documents(base: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _defective_sources(base: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """Return the first source reference with an inexact digest, and with an escaping path.
+    """Return the first source reference with a line feed behind its digest, and an escaping path.
 
     Parameters
     ----------
@@ -427,10 +423,9 @@ def _defective_sources(base: dict[str, Any]) -> tuple[dict[str, Any], dict[str, 
     Returns
     -------
     tuple[dict[str, Any], dict[str, Any]]
-        Reference with a trailing newline on its digest, and one whose path leaves the run.
+        Reference whose digest the schema refuses, and one whose path leaves the run.
     """
     source = base["source_files"][0]
-    # The schema anchors digests with $, so only a trailing newline reaches the exact check.
     return {**source, "sha256": source["sha256"] + "\n"}, {**source, "path": "../escape"}
 
 
@@ -453,12 +448,11 @@ def _source_order_documents(base: dict[str, Any]) -> list[dict[str, Any]]:
         _document("repeated source", _member(base, "source_files", [source, source])),
         _document(
             "every source before the repeated path",
-            _member(base, "source_files", [source, source, bad]),
+            _member(base, "source_files", [source, source, escaped]),
         ),
-        _document("bad path before a later digest", _member(base, "source_files", [escaped, bad])),
+        _document("schema before a source path", _member(base, "source_files", [escaped, bad])),
         _document(
-            "digest before path in one reference",
-            _member(base, "source_files", [{**escaped, "sha256": bad["sha256"]}]),
+            "schema before a repeated source", _member(base, "source_files", [source, source, bad])
         ),
     ]
 
@@ -476,37 +470,21 @@ def _root_order_documents(base: dict[str, Any]) -> list[dict[str, Any]]:
     list[dict[str, Any]]
         Descriptions from :func:`_document`.
     """
-    run_id: str = base["run_id"]
-    run = f'"run_id":"{run_id}"'
-    bad, escaped = _defective_sources(base)
+    source = base["source_files"][0]
+    bad, _ = _defective_sources(base)
+    escaping = _member(base, "tool_receipt", {**base["tool_receipt"], "path": "a//b"})
     return [
         _document(
-            "first root reference first",
-            _member(base, "tool_receipt", {**base["tool_receipt"], "path": "a//b"}),
+            "repeated source before a root reference",
+            _member(base, "source_files", [source, source]),
+            escaping,
+        ),
+        _document(
+            "schema before a root reference",
+            escaping,
             _member(
-                base,
-                "source_contract_ref",
-                {**base["source_contract_ref"], "sha256": bad["sha256"]},
+                base, "channels", [{**base["channels"][0], "capture": bad}, *base["channels"][1:]]
             ),
-        ),
-        _document(
-            "root references before channels",
-            _member(base, "source_contract_ref", {**base["source_contract_ref"], "path": "/a"}),
-            _member(
-                base,
-                "channels",
-                [{**base["channels"][0], "capture": bad}, *base["channels"][1:]],
-            ),
-        ),
-        _document(
-            "sources before root references",
-            _member(base, "source_files", [escaped]),
-            _member(base, "tool_receipt", {**base["tool_receipt"], "sha256": bad["sha256"]}),
-        ),
-        _document(
-            "identity before references",
-            [run, f'"run_id":"{run_id}\\n"'],
-            _member(base, "source_files", [bad]),
         ),
     ]
 
@@ -605,11 +583,13 @@ def test_committed_corpus_equals_python_outcomes(tmp_path: Path) -> None:
 
 
 def test_corpus_reaches_every_declaration_refusal() -> None:
-    """Every refusal after the file checks occurs, and admitted declarations remain.
+    """Every refusal a declaration can meet occurs, and admitted declarations remain.
 
     The corpus cannot shrink into one refusal: node changes reach every text
     after decoding, crafted documents reach every text, and the crafted
-    ordering cases are refused for their first defect.
+    ordering cases are refused for their first defect. The identity and digest
+    refusals behind the schema do not occur, because its patterns refuse such
+    a text first.
     """
     data = json.loads(CORPUS.read_text(encoding="utf-8"))
     texts = [None, *data["refusals"]]
@@ -622,7 +602,7 @@ def test_corpus_reaches_every_declaration_refusal() -> None:
         document["name"]: texts[0 if document["refusal"] is None else document["refusal"] + 1]
         for document in data["documents"]
     }
-    every = {NOT_JSON, NOT_CLOSED, NOT_EXACT, NOT_DIGEST, NOT_PORTABLE, REPEATED, None}
+    every = {NOT_JSON, NOT_CLOSED, NOT_PORTABLE, REPEATED, None}
     assert every - {NOT_JSON} <= set(changed)
     assert every | {OVERSIZED} == set(crafted.values())
     assert {kind: texts[index + 1] for kind, index in data["kinds"]} == {

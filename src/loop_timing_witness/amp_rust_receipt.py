@@ -13,12 +13,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, cast
 
-from jsonschema import Draft202012Validator
-
 from .amp_runtime_snapshot import validate_runtime_snapshot
 from .amp_rust_dependencies import rust_dependency_hashes
 from .amp_rust_vectors import ADAPTER, CORE, LIBRARY, TARGET, rust_vectors
 from .manifest_io import load_bounded_json_object, read_input_bytes, sha256_of_file
+from .schema_validator import SchemaValidator
 
 HASHES = {
     "type": "object",
@@ -156,7 +155,7 @@ def validate_rust_preparation_snapshot(directory: Path, data: dict[str, Any]) ->
         If original captured inputs are absent.
     """
     identity = data.get("toolchain")
-    if data.get("schema") != "loop-timing-witness.rust-preparation.v1" or not Draft202012Validator(
+    if data.get("schema") != "loop-timing-witness.rust-preparation.v1" or not SchemaValidator(
         TOOLCHAIN
     ).is_valid(identity):
         message = "Rust captured preparation or original toolchain identity is invalid"

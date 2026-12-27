@@ -95,51 +95,25 @@ def _files(directory: Path) -> dict[str, bytes]:
     return {path.name: path.read_bytes() for path in sorted(directory.iterdir())}
 
 
-def _declared_variant(variant: str, manifest: dict[str, Any]) -> bool:
-    """Change only the declaration of a real capture into a report variant.
-
-    Parameters
-    ----------
-    variant
-        ``line-feed run id`` for a run identifier ending with the line feed its
-        schema pattern admits, or ``escaped unit`` for a plant unit that needs
-        every JSON string escape.
-    manifest
-        Declaration changed in place.
-
-    Returns
-    -------
-    bool
-        Whether the variant is one of these declaration changes.
-    """
-    if variant == "line-feed run id":
-        manifest["run_id"] += "\n"
-    elif variant == "escaped unit":
-        manifest["plant"]["tracking_unit"] = 'q"b\\s\nn\rr\tt\bb\ff' + chr(1) + chr(0x7F) + "é"
-    else:
-        return False
-    return True
-
-
 def _variant(variant: str, run: Path, manifest: dict[str, Any]) -> None:
     """Change one real CONTROL capture into a report variant.
 
     Parameters
     ----------
     variant
-        A declaration change (:func:`_declared_variant`), ``no power`` for a
-        run without an energy series, ``gapped samples`` for a cycle without
-        its sample read and tracking row, or ``energy formats`` for rail
-        energies whose plot labels need every ``.6g`` form.
+        ``escaped unit`` for a plant unit that needs every JSON string escape,
+        ``no power`` for a run without an energy series, ``gapped samples`` for
+        a cycle without its sample read and tracking row, or ``energy formats``
+        for rail energies whose plot labels need every ``.6g`` form.
     run
         Run directory.
     manifest
         Declaration changed in place.
     """
     energies = ENERGY_VARIANTS.get(variant)
-    if _declared_variant(variant, manifest):
-        return
-    if variant == "no power":
+    if variant == "escaped unit":
+        manifest["plant"]["tracking_unit"] = 'q"b\\s\nn\rr\tt\bb\ff' + chr(1) + chr(0x7F) + "é"
+    elif variant == "no power":
         manifest["files"]["power"] = None
     elif variant == "gapped samples":
         _gap_samples(run, manifest)
@@ -224,7 +198,6 @@ def _set_energies(run: Path, manifest: dict[str, Any], energies: dict[str, str])
     [
         "CONTROL",
         "COMPUTE",
-        "line-feed run id",
         "escaped unit",
         "no power",
         "gapped samples",
@@ -245,8 +218,7 @@ def test_reports_are_byte_equal(
     Parameters
     ----------
     variant
-        Event profile of the capture, or a changed capture: a run identifier
-        ending with a line feed, which the CSV tables quote, every JSON string
+        Event profile of the capture, or a changed capture: every JSON string
         escape in the plant unit, no energy series, a gapped sample, rail
         energies whose plot labels need each ``.6g`` form or round across a
         form, a COMPUTE capture whose counter saturates after cycle 0 so an
@@ -295,9 +267,6 @@ def _check_variant_files(variant: str, files: dict[str, bytes]) -> None:
     if variant in PLOT_LABELS:
         plot = files["energy_per_cycle.svg"].decode()
         assert all(f">{label}<" in plot for label in PLOT_LABELS[variant]), plot
-    if variant == "line-feed run id":
-        cells = files["cycle_intervals.csv"].decode()
-        assert '\r\n"rtl-capture-test\n",simulation_only,' in cells, cells
     if variant == "extreme ticks":
         changes = files["cycle_jitter.csv"].decode()
         assert ",-18446744073709551" in changes, changes
@@ -337,6 +306,9 @@ def _refused_input(change: str, run: Path, manifest: dict[str, Any]) -> tuple[st
     elif change == "wide integer":
         text = json.dumps(manifest)[:-1] + ', "extra": 18446744073709551616}'
         path.write_text(text, encoding="utf-8")
+    elif change == "line-feed run id":
+        manifest["run_id"] += "\n"
+        _write(run, manifest)
     elif change == "damaged series":
         content = b"cycle,reference,output\n"
         (run / "tracking.csv").write_bytes(content)
@@ -367,6 +339,7 @@ EXISTING_OUTPUTS = {"existing output", "dot output", "parent output", "root outp
         "fifo parent",
         "oversized manifest",
         "wide integer",
+        "line-feed run id",
         "damaged series",
     ],
 )
@@ -640,7 +613,7 @@ def test_neural_declaration_refusals_are_identical(name: str, tmp_path: Path) ->
 
     Each document passes the dispatcher and reaches the neural declaration
     reader, which decodes it with the bounded run JSON rules and checks the
-    schema, the exact identity and the references in Python's order. The
+    schema and the references in Python's order. The
     shared refusal corpus holds the reader itself to Python for every change.
 
     Parameters

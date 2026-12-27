@@ -11,8 +11,8 @@
 //! The checks and their refusal texts follow Python's `decode_neural_manifest`
 //! in the same order, so a declaration with several defects is refused for the
 //! same first one: the byte allocation, the bounded run JSON decoding, the
-//! closed schema with exact integers, the exact identity grammar, each source
-//! reference, repeated source paths, then the root and channel references.
+//! closed schema with exact integers and whole tokens, each source reference,
+//! repeated source paths, then the root and channel references.
 
 use crate::control_json::decode_object;
 use crate::control_schema::Schema;
@@ -55,14 +55,8 @@ fn has_decimal(value: &Value) -> bool {
     }
 }
 
-/// Require an exact lowercase digest, then a portable canonical name within the role's allocation.
-///
-/// The schema's line-anchored digest pattern also admits a digest followed by
-/// one final newline, which Python's whole-string grammar refuses.
+/// Require a portable canonical name within the role's allocation.
 fn reference(reference: &FileRef, limit: u64) -> Result<&str, String> {
-    if reference.sha256.ends_with('\n') {
-        return Err("Neural file reference requires an exact lowercase SHA-256.".into());
-    }
     // An empty name has one empty part; the schema already requires one character.
     let name = &reference.path;
     if name.len() > PATH_LIMIT
@@ -115,14 +109,35 @@ fn root_bytes(path: &Path) -> Result<Vec<u8>, String> {
     Ok(raw)
 }
 
-/// Require the whole run identifier and every source pin, which the schema anchors only by line.
+/// The root file references in the order in which their paths are checked.
+fn root_references(m: &PublicManifest) -> [&FileRef; 8] {
+    [
+        &m.tool_receipt,
+        &m.input_trace,
+        &m.numerical_trace,
+        &m.numerical_projection,
+        &m.reference_projection,
+        &m.service_trace,
+        &m.clock_schedule_ref,
+        &m.source_contract_ref,
+    ]
+}
+
+/// The file references of every channel in the order in which their paths are checked.
+fn channel_references(m: &PublicManifest) -> impl Iterator<Item = &FileRef> {
+    m.channels
+        .iter()
+        .flat_map(|channel| [&channel.capture, &channel.payload, &channel.markers])
+}
+
+/// Require a run identifier, source pins and file digests without a final newline.
 ///
-/// The schema's `^…$` patterns are searched as Python's `re.search` does, so
-/// they also admit the token followed by one final newline; Python's whole-string
-/// grammar refuses exactly those. The schema bytes are pinned by their digest.
-fn exact_identity(m: &PublicManifest) -> Result<(), String> {
+/// The schema's `^…$` patterns end with the text, so they have already refused such a
+/// token. This states it once more without the schema's pattern matcher, as Python does,
+/// and gives the refusal of the closed schema.
+fn whole_tokens(m: &PublicManifest) -> Result<(), String> {
     let pins = &m.sc_body_pins;
-    if [
+    let identities = [
         &m.run_id,
         &pins.lif,
         &pins.testbench,
@@ -131,11 +146,19 @@ fn exact_identity(m: &PublicManifest) -> Result<(), String> {
         &pins.constants,
         &pins.checker,
         &pins.checker_tests,
-    ]
-    .iter()
-    .any(|token| token.ends_with('\n'))
+    ];
+    let digests = m
+        .source_files
+        .iter()
+        .chain(root_references(m))
+        .chain(channel_references(m))
+        .map(|item| &item.sha256);
+    if identities
+        .into_iter()
+        .chain(digests)
+        .any(|token| token.ends_with('\n'))
     {
-        return Err("Neural run identity and source pins require exact grammar.".into());
+        return Err(NOT_CLOSED.into());
     }
     Ok(())
 }
@@ -150,22 +173,8 @@ fn declarations(m: &PublicManifest) -> Result<(), String> {
     if repeated {
         return Err("Neural source references contain a duplicate path.".into());
     }
-    for item in [
-        &m.tool_receipt,
-        &m.input_trace,
-        &m.numerical_trace,
-        &m.numerical_projection,
-        &m.reference_projection,
-        &m.service_trace,
-        &m.clock_schedule_ref,
-        &m.source_contract_ref,
-    ] {
+    for item in root_references(m).into_iter().chain(channel_references(m)) {
         reference(item, JSON_LIMIT as u64)?;
-    }
-    for channel in &m.channels {
-        for item in [&channel.capture, &channel.payload, &channel.markers] {
-            reference(item, JSON_LIMIT as u64)?;
-        }
     }
     Ok(())
 }
@@ -206,7 +215,11 @@ pub(crate) fn acquire(path: &Path) -> Result<(Vec<u8>, Value, PublicManifest), S
     // a schema-valid document with integer encodings only always fits the typed view.
     let manifest: PublicManifest = serde_json::from_value(document.clone())
         .expect("the closed schema admits only the typed carrier");
-    exact_identity(&manifest)?;
+    whole_tokens(&manifest)?;
     declarations(&manifest)?;
     Ok((raw, document, manifest))
 }
+
+#[cfg(test)]
+#[path = "../tests/unit/public_manifest.rs"]
+mod tests;

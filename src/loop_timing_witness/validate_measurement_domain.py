@@ -43,14 +43,17 @@ import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
-from jsonschema import Draft202012Validator
 from jsonschema.exceptions import SchemaError
 from referencing.exceptions import Unresolvable
 
 from .manifest_io import load_json_object
+from .schema_validator import SchemaValidator
 from .strict_json import JsonInputRefusalError
+
+if TYPE_CHECKING:
+    from jsonschema.protocols import Validator
 
 PROJECT: Final = "LOOP-TIMING-WITNESS"
 GROUP: Final = "SC-NEUROMORPHIC-COMPUTING-SYSTEMS"
@@ -179,7 +182,7 @@ def _sorted_errors(manifest: dict[str, Any], schema: dict[str, Any]) -> list[Any
 
 
 @functools.lru_cache(maxsize=8)
-def _checked_validator(schema_text: str) -> Draft202012Validator:
+def _checked_validator(schema_text: str) -> Validator:
     """Check one schema once and keep its validator for later documents.
 
     Parameters
@@ -189,7 +192,7 @@ def _checked_validator(schema_text: str) -> Draft202012Validator:
 
     Returns
     -------
-    Draft202012Validator
+    Validator
         Validator of the checked schema.
 
     Raises
@@ -199,8 +202,8 @@ def _checked_validator(schema_text: str) -> Draft202012Validator:
         schema is not cached.
     """
     schema = json.loads(schema_text)
-    Draft202012Validator.check_schema(schema)
-    return Draft202012Validator(schema)
+    SchemaValidator.check_schema(schema)
+    return SchemaValidator(schema)
 
 
 def _identity_findings(manifest: dict[str, Any]) -> list[str]:

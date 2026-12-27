@@ -18,9 +18,8 @@ from importlib.resources import files
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, Any, Final
 
-from jsonschema import Draft202012Validator
-
 from .neural_event_stream import NeuralCaptureRefusalError
+from .schema_validator import SchemaValidator
 from .strict_json import JsonInputRefusalError, parse_bounded_json_object, parse_json_object
 
 if TYPE_CHECKING:
@@ -41,6 +40,7 @@ _ROOT_REFERENCES: Final = (
     "clock_schedule_ref",
     "source_contract_ref",
 )
+_CHANNEL_REFERENCES: Final = ("capture", "payload", "markers")
 
 
 def _manifest_bytes(path: Path) -> bytes:
@@ -124,9 +124,6 @@ def _reference_path(reference: dict[str, Any], limit: int) -> str:
     """
     name: str = reference["path"]
     relative = PurePosixPath(name)
-    if re.fullmatch(r"[0-9a-f]{64}", reference["sha256"]) is None:
-        message = "Neural file reference requires an exact lowercase SHA-256."
-        raise NeuralCaptureRefusalError(message)
     if (
         not relative.parts
         or len(name) > NEURAL_PATH_LENGTH_LIMIT
@@ -141,25 +138,30 @@ def _reference_path(reference: dict[str, Any], limit: int) -> str:
     return name
 
 
-def _require_exact_identity(manifest: dict[str, Any]) -> None:
-    """Require complete run-ID and source-pin tokens after structural validation.
+def _has_whole_tokens(manifest: dict[str, Any]) -> bool:
+    """Tell whether the run identifier and every digest is the whole text of its member.
+
+    The closed schema already ends these patterns with the text. This states the
+    same grammar once more without the schema's pattern matcher.
 
     Parameters
     ----------
     manifest
-        Schema-valid carrier whose pattern fields still need whole-string checks.
+        Schema-valid carrier.
 
-    Raises
-    ------
-    NeuralCaptureRefusalError
-        If a token has trailing data accepted by an end-of-line schema anchor.
+    Returns
+    -------
+    bool
+        Whether the identifier, the source pins and all file digests are exact.
     """
-    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", manifest["run_id"]) is None or any(
-        re.fullmatch(r"[0-9a-f]{64}", digest) is None
-        for digest in manifest["sc_body_pins"].values()
-    ):
-        message = "Neural run identity and source pins require exact grammar."
-        raise NeuralCaptureRefusalError(message)
+    references = [
+        *manifest["source_files"],
+        *(manifest[name] for name in _ROOT_REFERENCES),
+        *(channel[name] for channel in manifest["channels"] for name in _CHANNEL_REFERENCES),
+    ]
+    digests = [*manifest["sc_body_pins"].values(), *(item["sha256"] for item in references)]
+    run_id = re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", manifest["run_id"])
+    return run_id is not None and all(re.fullmatch(r"[0-9a-f]{64}", item) for item in digests)
 
 
 def load_neural_manifest(path: Path) -> dict[str, Any]:
@@ -217,10 +219,13 @@ def decode_neural_manifest(raw: bytes) -> dict[str, Any]:
     except JsonInputRefusalError as exc:
         message = "Neural manifest must contain a strict UTF-8 JSON object."
         raise NeuralCaptureRefusalError(message) from exc
-    if not Draft202012Validator(schema).is_valid(manifest) or _has_decimal(manifest):
+    if (
+        not SchemaValidator(schema).is_valid(manifest)
+        or _has_decimal(manifest)
+        or not _has_whole_tokens(manifest)
+    ):
         message = "Neural manifest violates its closed schema or exact integer contract."
         raise NeuralCaptureRefusalError(message)
-    _require_exact_identity(manifest)
     references = manifest["source_files"]
     paths = [_reference_path(ref, NEURAL_SOURCE_BYTES_LIMIT) for ref in references]
     if len(set(paths)) != len(paths):
@@ -229,7 +234,7 @@ def decode_neural_manifest(raw: bytes) -> dict[str, Any]:
     for name in _ROOT_REFERENCES:
         _reference_path(manifest[name], NEURAL_MANIFEST_LIMIT)
     for channel in manifest["channels"]:
-        for name in ("capture", "payload", "markers"):
+        for name in _CHANNEL_REFERENCES:
             _reference_path(channel[name], NEURAL_MANIFEST_LIMIT)
     return manifest
 

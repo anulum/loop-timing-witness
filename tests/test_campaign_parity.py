@@ -268,20 +268,6 @@ def _final_separator(path: Path, document: dict[str, Any]) -> None:
     _rewrite(path, document)
 
 
-def _line_feed_identifier(path: Path, document: dict[str, Any]) -> None:
-    """Name the campaign with the final line feed its schema pattern admits.
-
-    Parameters
-    ----------
-    path
-        Campaign manifest path.
-    document
-        Campaign document, updated in place and rewritten.
-    """
-    document["campaign_id"] = "rtl-campaign\n"
-    _rewrite(path, document)
-
-
 REPORTS: dict[str, tuple[dict[str, Any], Callable[[Path, dict[str, Any]], None] | None]] = {
     "complete": ({"run_plan": {"cycles_per_repeat": 3, "repeats": 5}}, None),
     "incomplete": ({}, None),
@@ -319,7 +305,6 @@ REPORTS: dict[str, tuple[dict[str, Any], Callable[[Path, dict[str, Any]], None] 
     ),
     "tick range": ({"repeats": 2, "profile": "COMPUTE"}, _tick_range),
     "final separator": ({"repeats": 2}, _final_separator),
-    "line-feed campaign id": ({"repeats": 2}, _line_feed_identifier),
     "board": ({"repeats": 2}, _board_repeats),
 }
 
@@ -338,8 +323,7 @@ def test_campaign_reports_are_byte_equal(
         a missed reboot, repeats refused at load or analysis, only invalid
         repeats, a refusal naming an unpaired surrogate, integral floats, an
         integral-float coefficient, a pooled duration at the 64-bit tick range,
-        a run manifest path with a final separator, a campaign identifier ending
-        with a line feed, or board repeats.
+        a run manifest path with a final separator, or board repeats.
     make_repeat_campaign
         Campaign of copied real captures.
     tmp_path
@@ -529,6 +513,10 @@ REFUSALS: dict[str, tuple[dict[str, Any], Callable[..., None]]] = {
     "wrong schema": (
         {},
         _campaign_document(lambda document: document.update(schema="loop-timing-witness.x.v1")),
+    ),
+    "line-feed campaign id": (
+        {"repeats": 1},
+        _campaign_document(lambda document: document.update(campaign_id="rtl-campaign\n")),
     ),
     "reordered": ({}, _campaign_document(_reordered)),
     "upward path": (

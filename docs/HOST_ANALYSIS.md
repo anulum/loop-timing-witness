@@ -94,6 +94,10 @@ schema`. A run-bound measurement domain that breaks its schema is refused with e
 distinct failing location, in document order. Neither refusal repeats the schema
 validator's own wording.
 
+A `$` in a schema pattern is the end of the text, as in ECMA-262, in both analyses.
+Python's `re` also lets it match before one final line feed; the package does not, so
+a digest, name or identifier with a line feed behind it is refused at its location.
+
 `started_utc` must be one RFC 3339 date-time in UTC: `YYYY-MM-DDTHH:MM:SS`, optional
 fractional seconds of any length, then `Z`, `+00:00` or `-00:00`. `T` and `Z` may be
 lower case. The date and time must name a real instant, so a leap second or
@@ -1018,11 +1022,13 @@ the same manifest and new output directory as the Python command, and
 the same statuses and messages as the Python `dispatch_analysis`. Both
 declaration readers refuse a neural manifest with the same text, for the same
 first defect: they decode it with the bounded run JSON rules, then check the
-closed schema with exact integers, the exact run identifier and source pins,
-each source reference (its digest, then its path and length), repeated source
-paths, and then the root and channel references. Both full verifiers bind the
-complete original acquisition and run fresh fixed source checker operations.
-Neither declaration reader substitutes for full admission.
+closed schema with exact integers, the path and length of each source
+reference, repeated source paths, and then the path and length of the root and
+channel references. The schema's patterns end with the text, so a run
+identifier, source pin or digest with a line feed behind it breaks the schema.
+Both full verifiers bind the complete original acquisition and run fresh fixed
+source checker operations. Neither declaration reader substitutes for full
+admission.
 
 Both file APIs can bind a consumer-owned complete body as well as its file
 reference: Python `read_neural_run_file` accepts `expected_bytes` and a

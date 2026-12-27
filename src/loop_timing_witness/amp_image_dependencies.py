@@ -13,10 +13,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, cast
 
-from jsonschema import Draft202012Validator
-
 from .amp_build_dependencies import dependency_hashes
 from .manifest_io import load_bounded_json_object, sha256_of_file
+from .schema_validator import SchemaValidator
 from .strict_json import canonical_json_bytes
 
 RECORD_COUNT = 5
@@ -69,7 +68,7 @@ def dependency_index(identities: object) -> dict[str, dict[str, str]]:
     ValueError
         If identities are missing, malformed or contain escaping relative paths.
     """
-    if not Draft202012Validator(HASH_SCHEMA).is_valid(identities):
+    if not SchemaValidator(HASH_SCHEMA).is_valid(identities):
         message = "AMP original firmware dependency identities are invalid"
         raise ValueError(message)
     hashes = cast("dict[str, str]", identities)

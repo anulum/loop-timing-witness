@@ -32,6 +32,34 @@ const NEURAL_CORPUS: &str = include_str!("../data/neural-manifest-refusals.json"
 const PLUGIN: &str = include_str!("../../amp-plugin-build.schema.json");
 /// The shared plugin build corpus of `tests/test_amp_plugin_schema_corpus.py`.
 const PLUGIN_CORPUS: &str = include_str!("../data/amp-plugin-schema-locations.json");
+/// The shared table of `tests/test_schema_pattern_ends_corpus.py`.
+const PATTERN_ENDS: &str = include_str!("../data/schema-pattern-ends.json");
+/// Every embedded schema by the name its rows carry in that table.
+const SCHEMAS: [(&str, &str); 11] = [
+    ("amp-capture", include_str!("../../amp-capture.schema.json")),
+    (
+        "amp-firmware-dependency-hashes",
+        include_str!("../../amp-firmware-dependency-hashes.schema.json"),
+    ),
+    ("amp-plugin-build", PLUGIN),
+    (
+        "amp-runtime-hashes",
+        include_str!("../../amp-runtime-hashes.schema.json"),
+    ),
+    (
+        "amp-rust-toolchain",
+        include_str!("../../amp-rust-toolchain.schema.json"),
+    ),
+    ("host-load", include_str!("../../host-load.schema.json")),
+    ("measurement-domain", DOMAIN),
+    ("native-run", include_str!("../../native-run.schema.json")),
+    ("neural-step-run", NEURAL),
+    (
+        "repeat-campaign",
+        include_str!("../../repeat-campaign.schema.json"),
+    ),
+    ("run-manifest", RUN),
+];
 
 #[test]
 fn every_corpus_case_reports_the_python_locations() {
@@ -94,6 +122,30 @@ fn every_neural_change_reports_the_python_locations() {
         }
     }
     assert!(count > 1000);
+}
+
+#[test]
+fn a_line_feed_behind_a_patterned_text_has_the_python_locations() {
+    let table: Value = serde_json::from_str(PATTERN_ENDS).expect("table");
+    let cases = table["cases"].as_array().expect("cases");
+    let mut count = 0;
+    for (name, text) in SCHEMAS {
+        let schema = Schema::load(text).expect("committed schema");
+        let base = &table["bases"][name];
+        assert_eq!(schema.locations(base), Vec::<String>::new(), "{name}");
+        for case in cases.iter().filter(|case| case["base"] == name) {
+            let path = case["path"].as_array().expect("path");
+            let expected: Vec<String> =
+                serde_json::from_value(case["locations"].clone()).expect("locations");
+            assert_eq!(
+                schema.locations(&changed(base, path, &case["change"])),
+                expected,
+                "{name} {path:?}"
+            );
+            count += 1;
+        }
+    }
+    assert_eq!(count, cases.len());
 }
 
 #[test]

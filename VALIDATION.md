@@ -389,10 +389,12 @@ bounded JSON documents, cross-field domain rules with integral floats,
 events blocks with every jitter state, fault pairing and refusal, CSV texts
 with CPython's reader errors, series values, counts and exact decimal
 operations with half-even ties, tracking, observed tracking and energy series
-with every refusal, and schema-location mutations of native-run metadata and
-host load receipts; the Python tests rebuild each corpus and require the
-committed file, and the crate's unit tests require the same outcomes, with
-floats compared bit for bit. `tests/test_control_run_parity.py` loads real RTL
+with every refusal, schema-location mutations of native-run metadata and
+host load receipts, and a table with one line feed behind a text of every
+schema pattern that states an end; the Python tests rebuild each corpus and
+require the committed file, and the crate's unit tests require the same
+outcomes, with floats compared bit for bit.
+`tests/test_control_run_parity.py` loads real RTL
 captures through both analyses, including refused declarations, malformed
 documents, files read in declaration order, unreadable files, read errors
 injected by the kernel, damaged series and complete reports, and requires

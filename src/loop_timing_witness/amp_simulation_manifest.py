@@ -13,8 +13,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from jsonschema import Draft202012Validator
-
 from .amp_capture_observations import fault_schedule, tracking_csv
 from .amp_completion import completion_receipt, decode_completion, validate_capture
 from .amp_image_dependencies import (
@@ -32,6 +30,7 @@ from .manifest_io import (
     sha256_of_file,
 )
 from .run_manifest import load_run, utc_timestamp
+from .schema_validator import SchemaValidator
 from .strict_json import canonical_json_bytes, parse_bounded_json_object
 from .validate_measurement_domain import schema_locations
 
@@ -122,7 +121,7 @@ def compiler_libraries(identity: object) -> dict[str, str]:
         "$defs": schema["$defs"],
         **schema["properties"]["compilers"]["properties"]["c"],
     }
-    if not Draft202012Validator(compiler).is_valid(identity):
+    if not SchemaValidator(compiler).is_valid(identity):
         message = "AMP captured original compiler identity is invalid"
         raise ValueError(message)
     data = cast("dict[str, Any]", identity)

@@ -16,10 +16,10 @@ from pathlib import Path
 from typing import Any
 
 from host_load_receipt import validate_host_load
-from jsonschema import Draft202012Validator
 from native_tracking import decode_tracking
 
 from loop_timing_witness.native_completion import native_fault_schedule
+from loop_timing_witness.schema_validator import SchemaValidator
 from manifest_io import canonical_json_bytes, load_json_object, sha256_of_file
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,7 +62,7 @@ def native_metadata(run: Path) -> dict[str, Any]:
         If fields, source kind or observed counts disagree with a simulation run.
     """
     metadata = load_json_object(run / "native_metadata.json")
-    validator = Draft202012Validator(load_json_object(ROOT / "native-run.schema.json"))
+    validator = SchemaValidator(load_json_object(ROOT / "native-run.schema.json"))
     errors = list(validator.iter_errors(metadata))
     if errors:
         message = f"native metadata invalid: {errors[0].message}"

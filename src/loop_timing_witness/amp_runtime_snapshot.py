@@ -13,9 +13,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import cast
 
-from jsonschema import Draft202012Validator
-
 from .manifest_io import load_bounded_json_object, sha256_of_file
+from .schema_validator import SchemaValidator
 from .strict_json import canonical_json_bytes
 
 HASH_SCHEMA = {
@@ -44,7 +43,7 @@ def runtime_index(identities: object) -> dict[str, dict[str, str]]:
     ValueError
         If the original identity map is empty or its paths/hashes have invalid types or shapes.
     """
-    if not Draft202012Validator(HASH_SCHEMA).is_valid(identities):
+    if not SchemaValidator(HASH_SCHEMA).is_valid(identities):
         message = "AMP runtime library identities are invalid"
         raise ValueError(message)
     hashes = cast("dict[str, str]", identities)

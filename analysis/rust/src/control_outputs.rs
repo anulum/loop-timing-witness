@@ -12,8 +12,7 @@
 //! `report.json` is written by [`canonical_json`]. The CSV tables follow
 //! `csv.DictWriter` in the excel dialect: CRLF rows, `str` of each value, an
 //! empty cell for `None`, and the dialect's minimal quoting: a cell holding a
-//! comma, a quote or a line break is quoted, with its quotes doubled. An
-//! identifier can end with a line feed, which its schema pattern admits. The
+//! comma, a quote or a line break is quoted, with its quotes doubled. The
 //! plots come from [`plots`].
 
 use crate::control_analysis::Row;

@@ -18,8 +18,8 @@ from typing import Any
 
 from amp_build_dependencies import dependency_hashes
 from amp_plugin_inputs import NATIVE_OBJECTS, ROOT, PluginBuild, original_identity
-from jsonschema import Draft202012Validator
 
+from loop_timing_witness.schema_validator import SchemaValidator
 from manifest_io import canonical_json_bytes, load_json_object, sha256_of_file
 
 
@@ -112,9 +112,7 @@ def _check_schema(data: dict[str, Any]) -> None:
     """
     schema = load_json_object(ROOT / "amp-plugin-build.schema.json")
     errors = list(
-        Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/preparation"}).iter_errors(
-            data
-        )
+        SchemaValidator({"$defs": schema["$defs"], "$ref": "#/$defs/preparation"}).iter_errors(data)
     )
     if errors:
         message = "AMP plugin preparation invalid: " + errors[0].message

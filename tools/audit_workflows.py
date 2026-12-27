@@ -55,9 +55,9 @@ INVENTORY_SCHEMA_VERSION: Final = "1.0.0"
 TAXONOMY: Final = frozenset(range(1, 12))
 KINDS: Final = frozenset({"coordinator", "reusable", "standalone"})
 ENTRY_KEYS: Final = frozenset({"category", "file", "jobs", "kind", "owner"})
-WORKFLOW_FILE: Final = re.compile(r"^[a-z0-9][a-z0-9-]*\.ya?ml$")
-PINNED_ACTION: Final = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
-PINNED_IMAGE: Final = re.compile(r"^docker://[^@\s]+@sha256:[0-9a-f]{64}$")
+WORKFLOW_FILE: Final = re.compile(r"[a-z0-9][a-z0-9-]*\.ya?ml")
+PINNED_ACTION: Final = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}")
+PINNED_IMAGE: Final = re.compile(r"docker://[^@\s]+@sha256:[0-9a-f]{64}")
 LOCAL_REUSABLE_PREFIX: Final = "./.github/workflows/"
 PRIVILEGED_TRIGGERS: Final = frozenset({"pull_request_target", "workflow_run"})
 WRITE_AUTHORITY_WORKFLOWS: Final = frozenset(
@@ -171,7 +171,7 @@ def _entry_is_valid(entry: object) -> bool:
         isinstance(entry, dict)
         and set(entry) == ENTRY_KEYS
         and isinstance(entry["file"], str)
-        and WORKFLOW_FILE.match(entry["file"]) is not None
+        and WORKFLOW_FILE.fullmatch(entry["file"]) is not None
         and isinstance(entry["kind"], str)
         and entry["kind"] in KINDS
         and type(entry["category"]) is int
@@ -256,10 +256,10 @@ def _reference_finding(label: str, reference: str, reusables: set[str]) -> str |
             return None
         return f"{label}: {reference!r} is not a declared reusable workflow"
     if reference.startswith("docker://"):
-        if PINNED_IMAGE.match(reference) is not None:
+        if PINNED_IMAGE.fullmatch(reference) is not None:
             return None
         return f"{label}: image {reference!r} is not pinned by digest"
-    if PINNED_ACTION.match(reference) is not None:
+    if PINNED_ACTION.fullmatch(reference) is not None:
         return None
     return f"{label}: action {reference!r} is not pinned to a commit"
 

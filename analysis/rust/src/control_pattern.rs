@@ -4,9 +4,9 @@
 // © Code 2020–2026 Miroslav Šotek. All rights reserved.
 // ORCID: 0009-0009-3560-0851
 // Contact: www.anulum.li | protoscience@anulum.li
-// Loop Timing Witness — schema patterns with Python search semantics
+// Loop Timing Witness — schema patterns as the Python package searches them
 
-//! Match the regular expressions of the committed schemas as Python's `re.search` does.
+//! Match the regular expressions of the committed schemas as the Python package does.
 //!
 //! The supported syntax is the subset the committed schemas use: the anchors `^` and `$`,
 //! literal characters, bracketed classes of single characters and ranges, the classes `\S` and
@@ -14,11 +14,11 @@
 //! and `{m,n}`. Any other construct is refused when the pattern is compiled, so a schema change
 //! cannot be matched with different semantics silently.
 //!
-//! Python semantics that differ from many other engines are kept: a match may
-//! start anywhere unless anchored, `$` also matches before one final newline, and
-//! `\S` excludes exactly the characters for which Python's `str.isspace` is true,
-//! and `\d` matches every character for which `str.isdecimal` is true, not only
-//! the ASCII digits.
+//! The Python package searches these patterns with `re.search`, but reads `$` as the
+//! end of the text, not as the position before one final newline too. So a match may
+//! start anywhere unless anchored, `$` matches only at the end, `\S` excludes exactly
+//! the characters for which Python's `str.isspace` is true, and `\d` matches every
+//! character for which `str.isdecimal` is true, not only the ASCII digits.
 //!
 //! A compiled pattern is a small instruction program that a breadth-first simulation runs
 //! over the text: every start position at once, each instruction at most once per position,
@@ -33,7 +33,7 @@ use crate::control_text::{python_decimal, python_space};
 enum Atom {
     /// The start of the text.
     Start,
-    /// The end of the text, or the position before one final newline.
+    /// The end of the text.
     End,
     /// One character from inclusive ranges.
     Class(Vec<(char, char)>),
@@ -58,7 +58,7 @@ struct Piece {
 enum Instruction {
     /// Continue only at the start of the text.
     Start,
-    /// Continue only at the end of the text, or before one final newline.
+    /// Continue only at the end of the text.
     End,
     /// Consume one character from inclusive ranges.
     Class(Vec<(char, char)>),
@@ -93,7 +93,7 @@ impl Pattern {
         Ok(Self(program))
     }
 
-    /// Tell whether the pattern matches anywhere in the text, as `re.search` does.
+    /// Tell whether the pattern matches anywhere in the text.
     pub(crate) fn search(&self, text: &str) -> bool {
         let characters: Vec<char> = text.chars().collect();
         let mut seen = vec![usize::MAX; self.0.len()];
@@ -154,9 +154,7 @@ impl Pattern {
                     }
                 }
                 Instruction::End => {
-                    if position == characters.len()
-                        || (position + 1 == characters.len() && characters[position] == '\n')
-                    {
+                    if position == characters.len() {
                         pending.push(index + 1);
                     }
                 }

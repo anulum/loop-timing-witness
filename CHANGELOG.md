@@ -151,6 +151,15 @@ Loop Timing Witness — changelog
 
 ### Fixed
 
+- Both analyses refuse a text with one line feed behind it wherever a schema pattern ends with `$`:
+  digests, run and campaign identifiers, file paths, event and interval names, power rails and the
+  kernel fields of a native run. A run or campaign manifest, a measurement domain, a native, host
+  load, AMP or neural receipt and a plugin preparation with such a text are refused at its schema
+  location. A neural declaration gives the closed-schema refusal instead of `Neural run identity
+  and source pins require exact grammar.` or `Neural file reference requires an exact lowercase
+  SHA-256.`. The schema files are unchanged.
+- The workflow audit refuses a workflow file name, an action commit and an image digest with a line
+  feed behind them.
 - Two logo files no longer name in their metadata the program that wrote them.
 - The analysis crate moves serde, serde_core and serde_derive to 1.0.230, because 1.0.229 was
   yanked, and serde_json to 1.0.157, which fixes RUSTSEC-2026-0649 and RUSTSEC-2026-0650 (a stack

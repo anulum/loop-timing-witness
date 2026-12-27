@@ -354,7 +354,7 @@ def test_actual_package_schema_damage_is_refused(tmp_path: Path, kind: str) -> N
 
 @pytest.mark.parametrize("field", ["run_id", "source_pin", "reference_sha"])
 def test_final_newline_cannot_alias_an_identity_or_digest(tmp_path: Path, field: str) -> None:
-    """Refuse real declarations whose final newline can satisfy a schema dollar anchor.
+    """Refuse real declarations with one final newline by their closed schema.
 
     Parameters
     ----------
@@ -372,7 +372,7 @@ def test_final_newline_cannot_alias_an_identity_or_digest(tmp_path: Path, field:
         value["source_files"][0]["sha256"] += "\n"
     path = tmp_path / "run.json"
     _write(path, value)
-    with pytest.raises(NeuralCaptureRefusalError, match="exact"):
+    with pytest.raises(NeuralCaptureRefusalError, match="violates its closed schema"):
         load_neural_manifest(path)
 
 

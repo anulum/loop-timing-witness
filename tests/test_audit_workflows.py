@@ -171,6 +171,38 @@ def test_inventory_shape_is_enforced(tree: Path) -> None:
     ]
 
 
+def test_a_line_feed_behind_a_workflow_file_name_is_refused(tree: Path) -> None:
+    """A declared file name ends with its suffix."""
+    document = inventory(tree)
+    last = len(document["workflows"]) - 1
+    document["workflows"][last]["file"] += "\n"
+    save(tree, document)
+    assert (
+        f"inventory: workflows[{last}] needs exactly file, kind, category 1-11, "
+        "non-empty jobs and owner"
+    ) in audit(tree)
+
+
+def test_a_line_feed_behind_a_pinned_reference_is_refused(tree: Path) -> None:
+    """A commit and an image digest end the reference that they pin."""
+    (tree / WORKFLOWS / "docs.yml").write_text(
+        "on:\n  push:\npermissions: {}\nconcurrency:\n  group: g\njobs:\n"
+        "  validate:\n    runs-on: ubuntu-26.04\n    timeout-minutes: 5\n    permissions: {}\n"
+        f'    steps:\n      - uses: "owner/action@{"0" * 40}\\n"\n'
+        f'      - uses: "docker://alpine@sha256:{"0" * 64}\\n"\n',
+        encoding="utf-8",
+    )
+    findings = audit(tree)
+    assert (
+        f"docs.yml: job validate: action {'owner/action@' + '0' * 40 + chr(10)!r} "
+        "is not pinned to a commit"
+    ) in findings
+    assert (
+        f"docs.yml: job validate: image {'docker://alpine@sha256:' + '0' * 64 + chr(10)!r} "
+        "is not pinned by digest"
+    ) in findings
+
+
 def test_empty_workflow_list_is_refused(tree: Path) -> None:
     """An inventory without workflows cannot govern anything."""
     document = inventory(tree)

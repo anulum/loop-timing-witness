@@ -6,9 +6,10 @@
 // Contact: www.anulum.li | protoscience@anulum.li
 // Loop Timing Witness — schema patterns, crate-internal controls
 
-//! Compare every schema pattern with the outcomes of Python's `re.search`.
+//! Compare every schema pattern with the outcomes of the Python package's validator.
 //!
-//! The expected outcomes were produced by CPython 3.15 `re.search` over the
+//! The expected outcomes are those of `re.search` in CPython 3.15 with `$` read as
+//! the end of the text, as the package's `SchemaValidator` compiles it, over the
 //! nine patterns of the committed schemas, two extra quantifier patterns and
 //! forty texts holding anchors, final newlines, lengths at the bounds and the
 //! whitespace characters on which Python and Unicode disagree, then anchored
@@ -34,7 +35,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     ),
     ("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", "run-1.v2_x", true),
     ("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", "-run", false),
-    ("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", "run\n", true),
+    ("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", "run\n", false),
     ("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", "run\n\n", false),
     ("^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$", "\nrun", false),
     (
@@ -50,7 +51,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$",
         "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n",
-        true,
+        false,
     ),
     (
         "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$",
@@ -87,7 +88,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$",
         "LOOP-TIMING-WITNESS\n",
-        true,
+        false,
     ),
     (
         "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$",
@@ -138,7 +139,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[0-9a-f]{64}$",
         "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n",
-        true,
+        false,
     ),
     (
         "^[0-9a-f]{64}$",
@@ -186,7 +187,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     ),
     ("^[A-Za-z0-9][A-Za-z0-9._/-]*$", "run-1.v2_x", true),
     ("^[A-Za-z0-9][A-Za-z0-9._/-]*$", "-run", false),
-    ("^[A-Za-z0-9][A-Za-z0-9._/-]*$", "run\n", true),
+    ("^[A-Za-z0-9][A-Za-z0-9._/-]*$", "run\n", false),
     ("^[A-Za-z0-9][A-Za-z0-9._/-]*$", "run\n\n", false),
     ("^[A-Za-z0-9][A-Za-z0-9._/-]*$", "\nrun", false),
     (
@@ -202,7 +203,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
         "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n",
-        true,
+        false,
     ),
     (
         "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
@@ -235,7 +236,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
         "LOOP-TIMING-WITNESS\n",
-        true,
+        false,
     ),
     (
         "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
@@ -338,7 +339,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     ),
     ("^[a-z][a-z0-9_]*$", "run-1.v2_x", false),
     ("^[a-z][a-z0-9_]*$", "-run", false),
-    ("^[a-z][a-z0-9_]*$", "run\n", true),
+    ("^[a-z][a-z0-9_]*$", "run\n", false),
     ("^[a-z][a-z0-9_]*$", "run\n\n", false),
     ("^[a-z][a-z0-9_]*$", "\nrun", false),
     (
@@ -354,7 +355,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[a-z][a-z0-9_]*$",
         "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff\n",
-        true,
+        false,
     ),
     (
         "^[a-z][a-z0-9_]*$",
@@ -519,7 +520,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     (
         "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$",
         "LOOP-TIMING-WITNESS\n",
-        true,
+        false,
     ),
     (
         "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$",
@@ -913,7 +914,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
     ("^(/|source/|contract\\.c$)", "sourcex", false),
     ("^(/|source/|contract\\.c$)", "src/a.c", false),
     ("^(/|source/|contract\\.c$)", "contract.c", true),
-    ("^(/|source/|contract\\.c$)", "contract.c\n", true),
+    ("^(/|source/|contract\\.c$)", "contract.c\n", false),
     ("^(/|source/|contract\\.c$)", "contract.c.orig", false),
     ("^(/|source/|contract\\.c$)", "xcontract.c", false),
     ("^(/|source/|contract\\.c$)", "lib/x.h", false),
@@ -951,7 +952,7 @@ const PYTHON_CASES: &[(&str, &str, bool)] = &[
 ];
 
 #[test]
-fn every_schema_pattern_matches_as_python_searches() {
+fn every_schema_pattern_matches_as_the_python_validator() {
     for &(pattern, text, expected) in PYTHON_CASES {
         let compiled = Pattern::compile(pattern).expect("supported pattern");
         assert_eq!(compiled.search(text), expected, "{pattern} on {text:?}");
@@ -1004,7 +1005,7 @@ fn groups_ranges_and_bounds_compose() {
         ("aaaa-", false),
         ("a-", false),
         ("ae-", false),
-        ("aa-\n", true),
+        ("aa-\n", false),
     ] {
         assert_eq!(pattern.search(text), expected, "{text:?}");
     }
@@ -1033,7 +1034,7 @@ fn digits_and_escaped_dots_follow_python() {
     let version = Pattern::compile(r"^\d+\.\d+\.\d+$").expect("version pattern");
     for (text, expected) in [
         ("1.2.3", true),
-        ("10.20.30\n", true),
+        ("10.20.30\n", false),
         ("\u{661}.\u{6f2}.\u{966}", true),
         ("1.2", false),
         ("1x2.3", false),

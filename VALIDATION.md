@@ -346,7 +346,7 @@ Every action is pinned to a verified commit object.
 |---|---|---|
 | `ci.yml` | coordinator: calls the three reusable workflows and holds the one required gate | coordinator and required gate |
 | `reusable-static-policy.yml` | lint, format, typing, manifest, inventory, headers, licences, workflow policy | static analysis and policy |
-| `reusable-tests.yml` | four duration-balanced pytest shards and one instrumented native analysis build; one union holds the 100 % Python statement and branch threshold and one the 100 % native line and branch threshold | unit and component quality |
+| `reusable-tests.yml` | eight duration-balanced pytest shards and one instrumented native analysis build; one union holds the 100 % Python statement and branch threshold and one the 100 % native line and branch threshold | unit and component quality |
 | `pre-commit.yml` | every pre-commit stage hook on all files | static analysis and policy |
 | `codeql.yml` | code scanning of C, Rust, Python and the workflow definitions | security and supply chain |
 | `security-audit.yml` | invokes the shared security audit on push, pull request, schedule and manual dispatch | security and supply chain |
@@ -365,8 +365,8 @@ The test workflow plans the shards from the complete discovered module list
 only order the assignment; a missing snapshot gives a deterministic round
 robin. A shard that also runs a native coverage gate (the host runtime gate in
 shard 2, the Spike plugin gate in shard 4) starts with that gate's measured
-time reserved, so it receives fewer modules and every shard finishes at about
-the same time. The aggregate job refuses a failed, skipped or missing shard,
+time reserved, so it receives fewer modules, but at least one, and every shard
+finishes at about the same time. The aggregate job refuses a failed, skipped or missing shard,
 checks that the shards ran every discovered module exactly once, combines their
 coverage data and applies the 100 % threshold once to the union. The Spike
 simulator is restored from a cache keyed by the runner image, the compilers,

@@ -106,6 +106,18 @@ def test_reserved_seconds_start_a_measured_shard_loaded() -> None:
     assert partition(modules, 2, {}, {1: 12.0}) == [modules[0::2], modules[1::2]]
 
 
+def test_no_shard_is_empty_however_long_its_reserved_seconds_are() -> None:
+    """A shard that no module reaches takes the shortest one of the shard with the most modules."""
+    modules = [f"tests/test_{index}.py" for index in range(4)]
+    timings = dict(zip(modules, (4.0, 3.0, 2.0, 1.0), strict=True))
+    assert partition(modules, 3, timings, {2: 60.0}) == [[modules[0]], [modules[3]], modules[1:3]]
+    assert partition(modules, 3, timings, {2: 60.0, 3: 60.0}) == [
+        modules[:2],
+        [modules[3]],
+        [modules[2]],
+    ]
+
+
 def test_plan_takes_reserved_seconds_from_the_command_line(tmp_path: Path) -> None:
     """Each ``--reserve SHARD=SECONDS`` loads that shard before any module is placed."""
     root = _tree(tmp_path / "repo", ["test_a.py", "test_b.py", "test_c.py"])

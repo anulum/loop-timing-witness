@@ -160,7 +160,9 @@ def partition(
     reserved
         Seconds each one-based shard spends outside its modules; they are the
         shard's starting load in a measured plan. A cold plan has no measured
-        scale to weigh them against and stays a round robin.
+        scale to weigh them against and stays a round robin. Seconds above the
+        share of a shard leave it one module, the shortest of the shard that
+        holds the most.
 
     Returns
     -------
@@ -186,6 +188,10 @@ def partition(
         load, index = heapq.heappop(loads)
         shards[index].append(name)
         heapq.heappush(loads, (load + timings.get(name, default), index))
+    for shard in shards:
+        if not shard:
+            # The count fits the module list, so another shard holds two; its last is its shortest.
+            shard.append(max(shards, key=len).pop())
     return [sorted(shard) for shard in shards]
 
 

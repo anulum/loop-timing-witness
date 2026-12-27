@@ -151,6 +151,9 @@ Loop Timing Witness — changelog
 
 ### Fixed
 
+- The plan of the hosted test shards gives every shard at least one test module. A shard whose
+  reserved time was longer than the share of the others received none, and its job failed before a
+  test began.
 - Both analyses refuse a text with one line feed behind it wherever a schema pattern ends with `$`:
   digests, run and campaign identifiers, file paths, event and interval names, power rails and the
   kernel fields of a native run. A run or campaign manifest, a measurement domain, a native, host

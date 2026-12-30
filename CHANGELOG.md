@@ -59,11 +59,11 @@ Loop Timing Witness — changelog
   native coverage gate (host runtime in shard 2, Spike plugin in shard 4) start with that gate's
   measured time reserved (`tools/pytest_shards.py plan --reserve SHARD=SECONDS`), so they receive
   fewer modules; the aggregate job reads the shard count from the plan.
-- The development lock moves 34 packages to their newest releases, among them Ruff 0.17.8, mypy
-  2.5.0, coverage 7.18.1, typos 1.53.0, clang-format 23.1.8, zizmor 1.33.1, cyclonedx-bom 9.0.2,
-  PyYAML 6.0.5, filelock 4.7.0, virtualenv 21.19.0, webcolors 26.12.0 and rpds-py 2026.12.2, which
+- The development lock moves 35 packages to their newest releases, among them Ruff 0.17.8, mypy
+  2.5.0, coverage 7.18.1, typos 1.53.0, clang-format 23.1.8, zizmor 1.34.0, cyclonedx-bom 9.0.2,
+  PyYAML 6.0.5, filelock 4.7.0, virtualenv 21.19.0, webcolors 26.12.1 and rpds-py 2026.12.2, which
   also moves in the runtime lock. Both locks are regenerated with uv 0.14.0 and share one upload
-  cut-off, 2026-12-27T08:50Z.
+  cut-off, 2026-12-30T11:40Z.
   clang-format 23.1.8 changes no enrolled source.
 - The analysis crate moves to rustix 1.1.7, sha2 0.11.3 and the newest compatible releases of its
   indirect dependencies, among them proc-macro2 1.0.109; the notices and the reviewed licence

@@ -16,12 +16,13 @@ import inspect
 import json
 import pydoc
 import re
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING, Any
 
-from build_docs_site import REPOSITORY, RepositoryTextDoc, main
+from build_docs_site import REPOSITORY, RepositoryTextDoc, SourceRevision, main, write_page
 
 from conftest import REPOSITORY_ROOT
 from loop_timing_witness import validate_measurement_domain
@@ -141,11 +142,15 @@ def test_every_page_footer_carries_the_licence_and_sources_keep_hidden_headers(
     assert main(["--output", str(output)]) == 0, capsys.readouterr().err
     revision = json.loads((output / "site-provenance.json").read_text())["source_revision"]
     licence = f'Licensed under <a href="{REPOSITORY}/blob/{revision}/LICENSE">AGPL-3.0-or-later</a>'
+    committed = subprocess.check_output(
+        ["git", "show", "--no-patch", "--format=%cs", revision], cwd=REPOSITORY_ROOT, text=True
+    )
+    year = committed[:4]
     for name in ("index.html", "docs/HOST_ANALYSIS.html", "api/python/loop_timing_witness.html"):
         page = (output / name).read_text()
         footer = page[page.index("<footer>") : page.index("</footer>")]
         assert licence in footer
-        assert "© Concepts 1996–2026 and code 2020–2026 Miroslav Šotek." in footer
+        assert f"© Concepts 1996–{year} and code 2020–{year} Miroslav Šotek." in footer
         assert 'href="mailto:protoscience@anulum.li"' in footer
     for name in ("index.html", "docs/HOST_ANALYSIS.html", "VALIDATION.html"):
         page = (output / name).read_text()
@@ -155,6 +160,19 @@ def test_every_page_footer_carries_the_licence_and_sources_keep_hidden_headers(
             assert header_line not in visible
         main_content = visible[visible.index("<main>") + len("<main>") :].lstrip()
         assert main_content.startswith(("<h1", "<p")), main_content[:80]
+
+
+def test_the_notice_of_a_page_ends_with_the_year_of_its_source(tmp_path: Path) -> None:
+    """A page of a later source carries the later year, whenever it is built.
+
+    Parameters
+    ----------
+    tmp_path
+        Website directory of one page.
+    """
+    write_page(tmp_path, Path("page.html"), "Page", "<p>text</p>", SourceRevision("a" * 40, 2031))
+    page = (tmp_path / "page.html").read_text(encoding="utf-8")
+    assert "© Concepts 1996–2031 and code 2020–2031 Miroslav Šotek." in page
 
 
 def test_reference_path_values_preserve_actual_repository_boundaries() -> None:

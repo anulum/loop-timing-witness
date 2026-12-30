@@ -30,6 +30,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import NamedTuple
 from urllib.parse import unquote, urlsplit, urlunsplit
 
 from markdown_it import MarkdownIt
@@ -250,7 +251,23 @@ def rewrite_link(target: str, source: Path, documents: set[str]) -> str:
     )
 
 
-def _licence_line(revision: str) -> str:
+class SourceRevision(NamedTuple):
+    """The commit that a website is built from.
+
+    Attributes
+    ----------
+    commit
+        Full SHA of the commit.
+    year
+        Year of the commit, the end year of the notice on each page. The same
+        source therefore gives the same pages in every later year.
+    """
+
+    commit: str
+    year: int
+
+
+def _licence_line(source: SourceRevision) -> str:
     """Return the visible copyright and licence line of every page footer.
 
     The provenance header of the rendered Markdown sources stays in HTML
@@ -258,8 +275,8 @@ def _licence_line(revision: str) -> str:
 
     Parameters
     ----------
-    revision
-        Actual source commit SHA whose licence text the line links to.
+    source
+        Commit whose licence text the line links to, with its year.
 
     Returns
     -------
@@ -267,16 +284,20 @@ def _licence_line(revision: str) -> str:
         HTML fragment with the copyright holder, the linked licence, the
         commercial licence offer and the contact addresses.
     """
+    commit, year = source
     return (
-        "© Concepts 1996–2026 and code 2020–2026 Miroslav Šotek. All rights reserved. "
-        f'Licensed under <a href="{REPOSITORY}/blob/{revision}/LICENSE">AGPL-3.0-or-later</a>; '
+        f"© Concepts 1996–{year} and code 2020–{year} Miroslav Šotek. "
+        "All rights reserved. "
+        f'Licensed under <a href="{REPOSITORY}/blob/{commit}/LICENSE">AGPL-3.0-or-later</a>; '
         "a commercial licence is available. "
         '<a href="https://www.anulum.li">www.anulum.li</a> | '
         '<a href="mailto:protoscience@anulum.li">protoscience@anulum.li</a>'
     )
 
 
-def write_page(output: Path, relative: Path, title: str, content: str, revision: str) -> None:
+def write_page(
+    output: Path, relative: Path, title: str, content: str, source: SourceRevision
+) -> None:
     """Write a self-contained page with navigation and source provenance.
 
     Parameters
@@ -289,8 +310,8 @@ def write_page(output: Path, relative: Path, title: str, content: str, revision:
         Plain text page title.
     content
         Rendered repository content or escaped native API text.
-    revision
-        Actual repository commit SHA.
+    source
+        Commit that the page is built from.
     """
     prefix = os.path.relpath(Path(), relative.parent)
     links = {
@@ -313,6 +334,7 @@ def write_page(output: Path, relative: Path, title: str, content: str, revision:
         f'<img src="{prefix}/docs/assets/anulum_logo_company.jpg" alt="Anulum">'
         f'<img src="{prefix}/docs/assets/fortis_studio_logo.jpg" alt="Fortis Studio"></div>'
     )
+    commit = source.commit
     page = output / relative
     page.parent.mkdir(parents=True, exist_ok=True)
     page.write_text(
@@ -320,16 +342,16 @@ def write_page(output: Path, relative: Path, title: str, content: str, revision:
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{html.escape(title)} — Loop Timing Witness</title><style>{STYLE}</style>"
         f"</head><body><header>{brand} {navigation}</header><main>{content}"
-        f'<footer>{logos}Source: <a href="{REPOSITORY}/tree/{revision}">{revision[:12]}</a>. '
+        f'<footer>{logos}Source: <a href="{REPOSITORY}/tree/{commit}">{commit[:12]}</a>. '
         "Simulation software and planned hardware instrument; no board qualification is claimed."
-        f"<p>{_licence_line(revision)}</p>"
+        f"<p>{_licence_line(source)}</p>"
         "</footer></main></body></html>\n",
         encoding="utf-8",
     )
 
 
 def render_document(
-    name: str, documents: set[str], renderer: MarkdownIt, output: Path, revision: str
+    name: str, documents: set[str], renderer: MarkdownIt, output: Path, revision: SourceRevision
 ) -> None:
     """Render a publishable document with stable heading anchors and resolved links.
 
@@ -344,7 +366,7 @@ def render_document(
     output
         Exclusive website directory.
     revision
-        Actual source commit SHA.
+        Commit that the page is built from.
     """
     source = Path(name)
     tokens = renderer.parse((ROOT / source).read_text(encoding="utf-8"))
@@ -382,7 +404,7 @@ def _copy_assets(paths: list[str], output: Path) -> None:
             shutil.copyfile(ROOT / name, asset)
 
 
-def _python_reference(output: Path, revision: str) -> list[str]:
+def _python_reference(output: Path, revision: SourceRevision) -> list[str]:
     """Write one plain-text reference page for every module of the package.
 
     Parameters
@@ -478,7 +500,9 @@ def build(output: Path) -> None:
     if not all(path.is_file() for path in required):
         message = "required C/C++ and Rust API references are missing; run make native-api"
         raise DocumentationRefusedError(message)
-    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    shown = ["git", "show", "--no-patch", "--format=%H %cs", "HEAD"]
+    commit, date = subprocess.check_output(shown, cwd=ROOT, text=True).split()
+    revision = SourceRevision(commit, int(date[:4]))
     output.mkdir(parents=True, exist_ok=False)
     paths = candidate_files(ROOT)
     documents = {name for name in paths if name.endswith(".md")}
@@ -490,7 +514,7 @@ def build(output: Path) -> None:
     shutil.copytree(native / "c/html", output / "api/c")
     shutil.copytree(native / "rust/doc", output / "api/rust")
     (output / ".nojekyll").write_text("", encoding="utf-8")
-    _write_provenance(output, revision, sorted(documents), modules)
+    _write_provenance(output, revision.commit, sorted(documents), modules)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -49,6 +49,8 @@ Loop Timing Witness — changelog
 - The logos stand under `LicenseRef-Owner-Supplied-Emblem` instead of the AGPL, as in the other
   repositories of the group. Copies from earlier releases keep the licence they came with.
 - `NOTICE.md` cites the recorded decisions of the rights holder on the licence of the marks.
+- The notice at the foot of each page of the website ends with the year of the source commit, not
+  with a fixed year.
 - The CI cache of the built Spike simulator is keyed by the runner image, the compilers, the shard
   job's environment and the text of the package and build steps (`tools/spike_cache_key.py`)
   instead of the digest of the whole test workflow, so an action update no longer rebuilds Spike

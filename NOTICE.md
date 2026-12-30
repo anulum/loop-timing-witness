@@ -25,7 +25,12 @@ protoscience@anulum.li. Licensing metadata follows REUSE 3.x; see [`REUSE.toml`]
 
 The owner's marks in `docs/assets/` stand under
 [their own licence](LICENSES/LicenseRef-Owner-Supplied-Emblem.txt), which grants no redistribution or
-trademark licence. The record beside each image names it.
+trademark licence. The record beside each image names it. The marks identify the publisher
+and the project. The rights holder decided this in three records:
+
+- Decision record: sha256:239dfcb03844e8b453933d9a0151b0ceee78514ca75f0117340ca9f8f6bbd115
+- Decision record: sha256:17e170c8571966407aba1f2f8477cc131954bb723d5e205cf77a3f6632553e50
+- Decision record: sha256:0f66012d0a6e932a5edc7a277c5dc2710ff178d69a5021fcd64fe758d44a6ac6
 
 ## Third-party material
 

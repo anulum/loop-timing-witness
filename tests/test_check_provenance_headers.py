@@ -211,6 +211,16 @@ def test_the_marks_of_the_owner_stand_under_their_own_licence() -> None:
 # REUSE-IgnoreEnd
 
 
+def test_the_notice_cites_the_decisions_on_the_marks_of_the_owner() -> None:
+    """The paragraph on the marks names the recorded decisions by their digests."""
+    paragraphs = (REPOSITORY_ROOT / "NOTICE.md").read_text(encoding="utf-8").split("\n\n")
+    first = next(index for index, text in enumerate(paragraphs) if "The owner's marks" in text)
+    records = re.findall(
+        r"^- Decision record: sha256:([0-9a-f]{64})$", paragraphs[first + 1], flags=re.MULTILINE
+    )
+    assert len(records) == paragraphs[first + 1].count("\n") + 1 == len(set(records)) == 3
+
+
 def describing_parts(data: bytes) -> bytes:
     """Return what can describe an image: PNG chunks but pixels, JPEG segments, or a whole SVG.
 

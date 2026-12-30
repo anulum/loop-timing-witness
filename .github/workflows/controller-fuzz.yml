@@ -35,7 +35,7 @@ jobs:
       - name: Install the pinned fuzzing compiler and sanitizer runtime
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes clang-21=1:21.1.8-6ubuntu1 libclang-rt-21-dev=1:21.1.8-6ubuntu1 libstdc++-15-dev=15.2.0-16ubuntu1
+          sudo tools/install_packages.sh clang-21=1:21.1.8-6ubuntu1 libclang-rt-21-dev=1:21.1.8-6ubuntu1 libstdc++-15-dev=15.2.0-16ubuntu1
           clang-21 --version
       - name: Restore the corpus grown by earlier clean runs of the default branch
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -80,7 +80,7 @@ jobs:
       - name: Install the pinned capture simulator
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes iverilog=12.0-3
+          sudo tools/install_packages.sh iverilog=12.0-3
           iverilog -V 2>&1 | head -1
       - name: Install the pinned Rust toolchain
         # Runners can carry a partial 1.101.0 that conflicts with a component install. The

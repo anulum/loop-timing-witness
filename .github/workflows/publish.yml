@@ -56,7 +56,7 @@ jobs:
       - name: Install the exact build and consumer toolchains
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes iverilog=12.0-3
+          sudo tools/install_packages.sh iverilog=12.0-3
           python -m venv .venv
           .venv/bin/python -m pip install --require-hashes --no-deps --only-binary=:all: -r requirements-dev.txt
           .venv/bin/python -m pip install --no-index --no-build-isolation --no-deps -e .

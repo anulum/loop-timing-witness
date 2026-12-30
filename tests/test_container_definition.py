@@ -18,6 +18,7 @@ from conftest import REPOSITORY_ROOT
 DOCKERFILE: Final = REPOSITORY_ROOT / "container" / "Dockerfile"
 WORKFLOWS: Final = REPOSITORY_ROOT / ".github" / "workflows"
 PIN: Final = re.compile(r"(?<![\w=-])([a-z0-9][a-z0-9.+-]*)=([^\s\\]+)")
+INSTALLATION = re.compile(r"apt-get install|tools/install_packages\.sh")
 
 
 def _joined(text: str) -> str:
@@ -37,7 +38,7 @@ def _joined(text: str) -> str:
 
 
 def _apt_pins(text: str) -> dict[str, set[str]]:
-    """Return the ``name=version`` pins of every ``apt-get install`` command in a text.
+    """Return the ``name=version`` pins of every package installation in a text.
 
     Parameters
     ----------
@@ -51,8 +52,9 @@ def _apt_pins(text: str) -> dict[str, set[str]]:
     """
     pins: dict[str, set[str]] = {}
     for line in _joined(text).splitlines():
-        if "apt-get install" in line:
-            command = line.split("apt-get install", 1)[1].split("&&", 1)[0]
+        installation = INSTALLATION.search(line)
+        if installation:
+            command = line[installation.end() :].split("&&", 1)[0]
             for name, version in PIN.findall(command):
                 pins.setdefault(name, set()).add(version)
     return pins
@@ -72,9 +74,18 @@ def test_every_workflow_apt_pin_is_in_the_container_with_its_version() -> None:
     container = _apt_pins(DOCKERFILE.read_text(encoding="utf-8"))
     assert container
     assert all(len(versions) == 1 for versions in container.values())
+    compared: set[str] = set()
     for workflow in sorted(WORKFLOWS.glob("*.yml")):
         for name, versions in _apt_pins(workflow.read_text(encoding="utf-8")).items():
             assert container.get(name) == versions, f"{workflow.name}: {name}"
+            compared.add(name)
+    assert {"clang-21", "iverilog", "libboost-dev", "verilator"} <= compared
+
+
+def test_every_workflow_installation_limits_a_slow_download() -> None:
+    """The workflows install system packages only through the limited installer."""
+    for workflow in sorted(WORKFLOWS.glob("*.yml")):
+        assert "apt-get install" not in workflow.read_text(encoding="utf-8"), workflow.name
 
 
 def test_every_container_package_is_pinned() -> None:

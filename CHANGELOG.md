@@ -55,6 +55,10 @@ Loop Timing Witness — changelog
   job's environment and the text of the package and build steps (`tools/spike_cache_key.py`)
   instead of the digest of the whole test workflow, so an action update no longer rebuilds Spike
   in every shard.
+- The hosted workflows install their pinned system packages through `tools/install_packages.sh`. It
+  fetches the packages first, in up to three attempts of at most ten minutes each, so a slow package
+  server no longer holds a job for half an hour; the installation then needs no network. The first
+  run rebuilds the cached Spike simulator once.
 - CI runs the tests in eight duration-balanced shards instead of four. The shards that also run a
   native coverage gate (host runtime in shard 2, Spike plugin in shard 4) start with that gate's
   measured time reserved (`tools/pytest_shards.py plan --reserve SHARD=SECONDS`), so they receive

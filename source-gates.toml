@@ -203,6 +203,7 @@ roots = []
 paths = [
     "hardware/icicle/derive_reference.sh",
     "hardware/icicle/run_reference.sh",
+    "tools/install_packages.sh",
 ]
 
 [profiles.tcl]

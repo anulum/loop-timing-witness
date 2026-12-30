@@ -34,7 +34,7 @@ jobs:
       - name: Install the pinned RTL simulator
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends --yes verilator=5.032-1
+          sudo tools/install_packages.sh verilator=5.032-1
           verilator --version
       - name: Install the hashed development lock and repository package
         run: |

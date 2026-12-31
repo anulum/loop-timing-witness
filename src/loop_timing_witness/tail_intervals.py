@@ -151,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, UnicodeDecodeError, csv.Error, ValueError) as error:
         print(f"tail intervals refused: {error}", file=sys.stderr)
         return 2
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 

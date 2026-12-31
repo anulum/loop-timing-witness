@@ -142,7 +142,9 @@ def tree_sha256(
                 msg = f"reference source is not a regular file: {relative}"
                 raise ReferenceDerivationRefusedError(msg)
             entries.append((relative, sha256(path)))
-    payload = json.dumps(sorted(entries), ensure_ascii=False, separators=(",", ":")).encode()
+    payload = json.dumps(
+        sorted(entries), ensure_ascii=False, separators=(",", ":"), allow_nan=False
+    ).encode()
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -392,7 +394,7 @@ def derive(source: Path, destination: Path) -> None:
             sha256(script_destination), sha256(pins_destination), witness_hashes
         )
         (staged_output / "witness_derivation.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+            json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8"
         )
         if destination.exists() or destination.is_symlink():
             raise FileExistsError(destination)

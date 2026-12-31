@@ -201,7 +201,9 @@ def write_rtl_run(run: Path, profile: str) -> dict[str, Any]:
     simulator_version = _simulate_events(run, profile)
     _write_series(run)
     manifest = _rtl_manifest(run, profile, simulator_version)
-    (run / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (run / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
     return manifest
 
 
@@ -220,7 +222,7 @@ def write_bound_json(path: Path, value: dict[str, Any]) -> dict[str, str]:
     dict[str, str]
         Path relative to the campaign directory and SHA-256 of the written bytes.
     """
-    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     campaign = next(parent for parent in path.parents if parent.name == "campaign")
     return {
         "path": path.relative_to(campaign).as_posix(),
@@ -306,5 +308,5 @@ def write_repeat_campaign(
         "operator_notes": "RTL simulation only",
     }
     path = campaign / "campaign.json"
-    path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(document, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return path, document

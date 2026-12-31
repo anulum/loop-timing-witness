@@ -373,7 +373,9 @@ def capture_repeat(
         *(run / name for name in ("stimulus.json", "summary.json", "trajectory.csv")),
     ]
     manifest = run_manifest(run, cycles, started, summary, [*sources, *provenance])
-    (run / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (run / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+    )
     return {
         "repeat_index": index,
         "run_manifest": {
@@ -436,7 +438,7 @@ def capture_campaign(request: CampaignRequest) -> Path:
         "operator_notes": OPERATOR_NOTES,
     }
     path = output / "campaign.json"
-    path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(document, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     return path
 
 

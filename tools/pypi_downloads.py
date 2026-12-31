@@ -338,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result = _request(args)
-        print(json.dumps(result, sort_keys=True))
+        print(json.dumps(result, sort_keys=True, allow_nan=False))
     except ValueError, OSError, http.client.HTTPException:
         print("downloads: could not validate or import observations", file=sys.stderr)
         return 1

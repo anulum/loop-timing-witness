@@ -467,7 +467,7 @@ def _write_provenance(
         },
     }
     (output / "site-provenance.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+        json.dumps(manifest, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
 
 

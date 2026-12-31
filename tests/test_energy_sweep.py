@@ -127,12 +127,28 @@ def test_constant_power_has_no_coefficient_of_determination() -> None:
             1.5,
             "spread 2.0 °C beyond 1.5 °C",
         ),
+        *(
+            (
+                [
+                    SweepPoint(f"r{i}", rate, 25.0, {"VDD": energy})
+                    for i, (rate, energy) in enumerate(zip(rates, energies, strict=True))
+                ],
+                1.0,
+                "beyond the range of double precision",
+            )
+            for rates, energies in (
+                ((1e3, 2e3, 3e3), (1e306, 1e306, 2e306)),
+                ((1e200, 2e200, 3e200), (1.0, 1.0, 2.0)),
+                ((1e-200, 2e-200, 3e-200), (1.0, 1.0, 2.0)),
+                ((1.0, 2.0, 3.0), (1e-200, 1e-200, 2e-200)),
+            )
+        ),
     ],
 )
 def test_unusable_sweeps_are_refused(
     points: list[SweepPoint], tolerance: float, message: str
 ) -> None:
-    """Too few rates, non-positive or non-finite values, mixed rails or warm runs are refused.
+    """Too few rates, non-finite values or results, mixed rails or warm runs are refused.
 
     Parameters
     ----------
@@ -287,3 +303,16 @@ def test_the_command_prints_the_fit_or_refuses(
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["method"] == "least_squares_power_against_cycle_rate"
+
+
+def test_the_command_prints_no_number_that_json_does_not_know(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Finite readings whose power overflows end in a refusal, not in ``NaN`` on the output."""
+    reports = [_report(f"r{i}") for i in range(3)]
+    for report in reports:
+        report["energy"]["per_rail"] = {"VDD": 1.7e308}
+    assert main([str(_declaration(tmp_path, reports))]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "beyond the range of double precision" in captured.err

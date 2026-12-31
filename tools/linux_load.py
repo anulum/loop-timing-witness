@@ -148,7 +148,7 @@ def _write_receipt(
         native_returncode=returncode,
     )
     with execution.journal.open("x", encoding="utf-8") as stream:
-        json.dump(receipt, stream, indent=2)
+        json.dump(receipt, stream, indent=2, allow_nan=False)
         stream.write("\n")
 
 

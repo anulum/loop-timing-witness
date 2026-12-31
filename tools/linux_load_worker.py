@@ -156,7 +156,7 @@ class _Workload:
             self.operation()
             self.counters["chunks"] += 1
             if not ready:
-                print(json.dumps({"ready": True, "pid": os.getpid()}), flush=True)
+                print(json.dumps({"ready": True, "pid": os.getpid()}, allow_nan=False), flush=True)
                 ready = True
 
 
@@ -231,7 +231,7 @@ def collect(configuration: LoadConfiguration, workspace: Path) -> None:
         "storage_scope": "owned_file_fsync" if profile == "storage" else None,
     }
     with (workspace / "worker.json").open("x", encoding="utf-8") as stream:
-        json.dump(receipt, stream, indent=2)
+        json.dump(receipt, stream, indent=2, allow_nan=False)
         stream.write("\n")
 
 

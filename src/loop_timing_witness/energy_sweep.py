@@ -64,6 +64,36 @@ class SweepPoint:
     energy_per_cycle: dict[str, float]
 
 
+def _finite_line(rates: Sequence[float], powers: Sequence[float]) -> dict[str, float | None]:
+    """Fit a line and refuse a result that double precision cannot hold.
+
+    Parameters
+    ----------
+    rates
+        Cycle rates in hertz, at least ``MINIMUM_RATES`` distinct values.
+    powers
+        Mean rail power in watts at each rate.
+
+    Returns
+    -------
+    dict[str, float | None]
+        The result of :func:`_line`, every number finite.
+
+    Raises
+    ------
+    ValueError
+        If a square or a power overflows, or the spread of the rates or powers underflows to zero.
+    """
+    message = "energy sweep values lead beyond the range of double precision"
+    try:
+        line = _line(rates, powers)
+    except (OverflowError, ZeroDivisionError) as error:
+        raise ValueError(message) from error
+    if not all(value is None or isfinite(value) for value in line.values()):
+        raise ValueError(message)
+    return line
+
+
 def _line(rates: Sequence[float], powers: Sequence[float]) -> dict[str, float | None]:
     """Fit ``power = static + marginal * rate`` by ordinary least squares.
 
@@ -129,8 +159,8 @@ def fit_marginal_energy(
     ------
     ValueError
         If fewer than ``MINIMUM_RATES`` distinct rates are given, a rate, temperature or energy is
-        not finite, a rate is not positive, the runs have different rails, or their temperatures
-        spread beyond the tolerance.
+        not finite, a rate is not positive, the runs have different rails, their temperatures
+        spread beyond the tolerance, or the fit leaves the range of double precision.
     """
     rates = [point.frequency_hz for point in points]
     temperatures = [point.temperature_c for point in points]
@@ -154,7 +184,9 @@ def fit_marginal_energy(
         message = f"energy sweep temperatures spread {span} °C beyond {temperature_tolerance_c} °C"
         raise ValueError(message)
     per_rail = {
-        rail: _line(rates, [point.energy_per_cycle[rail] * point.frequency_hz for point in points])
+        rail: _finite_line(
+            rates, [point.energy_per_cycle[rail] * point.frequency_hz for point in points]
+        )
         for rail in rails
     }
     totals = [sum(point.energy_per_cycle.values()) * point.frequency_hz for point in points]
@@ -165,7 +197,7 @@ def fit_marginal_energy(
         "cycle_rates_hz": rates,
         "temperature_span_c": span,
         "per_rail": per_rail,
-        "total": _line(rates, totals),
+        "total": _finite_line(rates, totals),
     }
 
 
@@ -283,7 +315,7 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as error:
         print(f"energy sweep refused: {error}", file=sys.stderr)
         return 2
-    print(json.dumps(result, indent=2, sort_keys=True))
+    print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     return 0
 
 

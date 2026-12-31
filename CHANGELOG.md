@@ -158,6 +158,9 @@ Loop Timing Witness — changelog
 
 ### Fixed
 
+- `energy_sweep` refuses a sweep whose fit leaves the range of double precision. Finite but extreme
+  readings ended with `NaN` in the printed JSON, which other readers refuse, or with a traceback.
+  Every other writer of JSON in the package and the tools refuses such numbers as well.
 - The plan of the hosted test shards gives every shard at least one test module. A shard whose
   reserved time was longer than the share of the others received none, and its job failed before a
   test began.

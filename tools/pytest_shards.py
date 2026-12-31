@@ -238,7 +238,9 @@ def plan(
     for index, shard in enumerate(shards, start=1):
         (output / f"shard-{index}.txt").write_text("".join(f"{name}\n" for name in shard))
     snapshot = {"schema": SCHEMA, "durations": durations}
-    (output / "timings.json").write_text(json.dumps(snapshot, sort_keys=True) + "\n")
+    (output / "timings.json").write_text(
+        json.dumps(snapshot, sort_keys=True, allow_nan=False) + "\n"
+    )
 
 
 def verify(root: Path, directory: Path, count: int) -> None:
@@ -314,7 +316,7 @@ def record(root: Path, reports: Path, previous: Path | None, output: Path) -> No
         raise ValueError(message)
     durations.update({name: max(seconds, 0.001) for name, seconds in measured.items()})
     snapshot = {"schema": SCHEMA, "durations": durations}
-    output.write_text(json.dumps(snapshot, sort_keys=True) + "\n")
+    output.write_text(json.dumps(snapshot, sort_keys=True, allow_nan=False) + "\n")
 
 
 def main(argv: Sequence[str] | None = None) -> int:

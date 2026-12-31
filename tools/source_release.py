@@ -198,7 +198,9 @@ def main(argv: list[str] | None = None) -> int:
         predicate = verify_release(
             args.release, args.tag_commit, args.assets, args.reconstructed, args.workflow_revision
         )
-        args.predicate.write_text(json.dumps(predicate, indent=2) + "\n", encoding="utf-8")
+        args.predicate.write_text(
+            json.dumps(predicate, indent=2, allow_nan=False) + "\n", encoding="utf-8"
+        )
     except ValueError, OSError:
         print("Source release verification failed; no signature is authorised.", file=sys.stderr)
         return 1

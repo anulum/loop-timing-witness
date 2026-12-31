@@ -174,7 +174,7 @@ def _sorted_errors(manifest: dict[str, Any], schema: dict[str, Any]) -> list[Any
     list[Any]
         ``jsonschema`` errors sorted by their path parts as strings.
     """
-    validator = _checked_validator(json.dumps(schema, sort_keys=True))
+    validator = _checked_validator(json.dumps(schema, sort_keys=True, allow_nan=False))
     return sorted(
         validator.iter_errors(manifest),
         key=lambda error: [str(part) for part in error.absolute_path],

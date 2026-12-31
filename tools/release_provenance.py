@@ -288,7 +288,7 @@ def write_json(document: dict[str, Any], path: Path) -> None:
     path
         Output file.
     """
-    path.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(document, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 
 
 def main(argv: list[str] | None = None, fetch: Callable[[str], Any] = fetch_json) -> int:

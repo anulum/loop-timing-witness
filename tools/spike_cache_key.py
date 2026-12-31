@@ -98,7 +98,9 @@ def spike_cache_key(text: str, image: str, compilers: str) -> str:
     if not re.fullmatch(r"[A-Za-z0-9._]+", image):
         message = "The Spike cache key needs a one-word runner image."
         raise ValueError(message)
-    recipe = json.dumps(_recipe(load_workflow(text)), sort_keys=True, ensure_ascii=False)
+    recipe = json.dumps(
+        _recipe(load_workflow(text)), sort_keys=True, ensure_ascii=False, allow_nan=False
+    )
     compiler_digest = hashlib.sha256(compilers.encode("utf-8")).hexdigest()[:16]
     recipe_digest = hashlib.sha256(recipe.encode("utf-8")).hexdigest()
     return f"spike-{image}-{compiler_digest}-{recipe_digest}"
